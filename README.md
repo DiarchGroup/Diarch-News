@@ -1,5 +1,17 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Data Source
+
+The app currently uses local mock data by default.
+
+To re-enable Sanity-backed content, set:
+
+```bash
+NEXT_PUBLIC_USE_SANITY=true
+```
+
+You will also need valid `NEXT_PUBLIC_SANITY_*` environment variables.
+
 ## Getting Started
 
 First, run the development server:

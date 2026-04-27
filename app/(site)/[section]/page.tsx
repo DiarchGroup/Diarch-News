@@ -1,0 +1,172 @@
+import { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { getAllSections, getArticlesBySection, getSectionBySlug, getTrendingTopics } from '@/lib/content';
+import StoryCard from '@/app/components/cards/StoryCard';
+import HeadlineItem from '@/app/components/cards/HeadlineItem';
+import Breadcrumbs from '@/app/components/layout/Breadcrumbs';
+import AdSlot from '@/app/components/modules/AdSlot';
+import TrendingRail from '@/app/components/modules/TrendingRail';
+
+interface SectionPageProps {
+  params: Promise<{ section: string }>;
+}
+
+export async function generateStaticParams() {
+  const sections = await getAllSections();
+  return sections.map((section) => ({
+    section: section.slug,
+  }));
+}
+
+export async function generateMetadata({ params }: SectionPageProps): Promise<Metadata> {
+  const { section: sectionSlug } = await params;
+  const section = await getSectionBySlug(sectionSlug);
+  if (!section) return {};
+
+  return {
+    title: `${section.name} News`,
+    description: `Latest ${section.name.toLowerCase()} news, analysis, and updates from Diarch News. Stay informed with breaking stories and in-depth coverage.`,
+    openGraph: {
+      title: `${section.name} News | Diarch News`,
+      description: `Latest ${section.name.toLowerCase()} news and analysis from India's trusted source.`,
+    },
+  };
+}
+
+export default async function SectionPage({ params }: SectionPageProps) {
+  const { section: sectionSlug } = await params;
+  const [section, sectionArticles, trendingTopics, sections] = await Promise.all([
+    getSectionBySlug(sectionSlug),
+    getArticlesBySection(sectionSlug),
+    getTrendingTopics(),
+    getAllSections(),
+  ]);
+
+  if (!section) {
+    notFound();
+  }
+
+  const displayArticles = sectionArticles;
+
+  const leadArticle = displayArticles[0];
+  const gridArticles = displayArticles.slice(1, 7);
+  const listArticles = displayArticles.slice(7);
+
+  return (
+    <div className="min-h-screen">
+      {/* Breadcrumbs */}
+      <div className="container-news">
+        <Breadcrumbs items={[{ label: section.name, href: `/${section.slug}` }]} />
+      </div>
+
+      {/* Section Header */}
+      <div className="container-news mb-6">
+        <div className="flex items-center gap-4">
+          <div
+            className="w-1.5 h-10 rounded-full"
+            style={{ backgroundColor: section.color }}
+          />
+          <div>
+            <h1 className="text-2xl lg:text-3xl font-bold text-[var(--color-text-primary)]">
+              {section.name}
+            </h1>
+            {section.description && (
+              <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
+                {section.description}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Trending */}
+      <div className="container-news">
+        <TrendingRail topics={trendingTopics} />
+      </div>
+
+      {/* Main Content */}
+      <div className="container-news">
+        <div className="homepage-grid">
+          {/* Main column */}
+          <div className="min-w-0 space-y-6">
+            {/* Lead Story */}
+            {leadArticle ? (
+              <StoryCard
+                article={leadArticle}
+                variant="featured"
+                showExcerpt
+                imageAspect="aspect-[16/9]"
+                priority
+              />
+            ) : (
+              <div className="rounded-xl border border-[var(--color-border)] bg-white p-6 text-sm text-[var(--color-text-secondary)]">
+                No stories published in this section yet.
+              </div>
+            )}
+
+            {/* Banner Ad */}
+            <AdSlot slotId="section-banner" width={728} height={90} />
+
+            {/* Article Grid */}
+            <div className="section-grid">
+              {gridArticles.map((article) => (
+                <StoryCard key={article._id} article={article} />
+              ))}
+            </div>
+
+            {/* In-feed Ad */}
+            <AdSlot slotId="section-inline" width={728} height={90} />
+
+            {/* More Headlines */}
+            {listArticles.length > 0 && (
+              <div>
+                <h2 className="text-lg font-bold text-[var(--color-text-primary)] mb-3">
+                  More in {section.name}
+                </h2>
+                <div className="bg-[var(--color-surface-alt)] rounded-lg p-4">
+                  {listArticles.map((article) => (
+                    <HeadlineItem key={article._id} article={article} />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Sidebar */}
+          <aside className="hidden lg:block space-y-6" aria-label="Section sidebar">
+            <AdSlot slotId="section-sidebar-top" width={300} height={250} />
+
+            {/* Related sections */}
+            <div className="bg-white rounded-lg border border-[var(--color-border)] p-4">
+              <h3 className="headline-section text-[var(--color-text-tertiary)] mb-3">
+                Explore Sections
+              </h3>
+              <div className="space-y-1">
+                {sections
+                  .filter((s) => s._id !== section._id)
+                  .slice(0, 8)
+                  .map((s) => (
+                    <a
+                      key={s._id}
+                      href={`/${s.slug}`}
+                      className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-[var(--color-surface-alt)] transition-colors text-sm"
+                    >
+                      <span
+                        className="w-2 h-2 rounded-full"
+                        style={{ backgroundColor: s.color }}
+                      />
+                      {s.name}
+                    </a>
+                  ))}
+              </div>
+            </div>
+
+            <div className="sticky top-32">
+              <AdSlot slotId="section-sidebar-sticky" width={300} height={600} />
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+}
