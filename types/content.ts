@@ -73,13 +73,29 @@ export interface Edition {
   isDefault: boolean;
 }
 
+export interface SubSection {
+  _id: string;
+  _type: 'subSection';
+  name: string;
+  slug: string;
+  section: Section;
+  order?: number;
+}
+
+export interface MuxVideoAsset {
+  playbackId?: string;
+  assetId?: string;
+  status?: string;
+}
+
 export interface Video {
   _id: string;
   _type: 'video';
   title: string;
   slug: string;
   thumbnail: SanityImage;
-  embedUrl: string;
+  muxVideo?: MuxVideoAsset;
+  embedUrl?: string;
   duration: number; // seconds
   section?: Section;
   topics?: Topic[];

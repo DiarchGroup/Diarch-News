@@ -8,13 +8,18 @@ import {
   getArticlesBySection,
   getAllSections,
   getRelatedArticles,
+  getSubSectionBySlug,
+  getTrendingTopics,
 } from '@/lib/content';
 import { getArticleImageUrl, getOpenGraphImageUrl } from '@/lib/image';
+import { getAbsoluteUrl } from '@/lib/site';
 import Breadcrumbs from '@/app/components/layout/Breadcrumbs';
 import Badge from '@/app/components/ui/Badge';
 import ShareBar from '@/app/components/ui/ShareBar';
 import StoryCard from '@/app/components/cards/StoryCard';
+import HeadlineItem from '@/app/components/cards/HeadlineItem';
 import AdSlot from '@/app/components/modules/AdSlot';
+import TrendingRail from '@/app/components/modules/TrendingRail';
 import { format } from 'date-fns';
 import { FiClock, FiUser, FiCalendar } from 'react-icons/fi';
 
@@ -41,9 +46,9 @@ async function getArticleUrlsBySection(sectionSlug: string) {
 }
 
 export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const { section, slug } = await params;
   const article = await getArticleBySlug(slug);
-  if (!article) return {};
+  if (!article || article.section.slug !== section) return {};
 
   const imageUrl = getOpenGraphImageUrl(article, 1200, 630);
 
@@ -74,14 +79,87 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const { section: sectionSlug, slug } = await params;
   const article = await getArticleBySlug(slug);
 
-  if (!article) {
-    notFound();
+  if (!article || article.section.slug !== sectionSlug) {
+    const subSection = await getSubSectionBySlug(sectionSlug, slug);
+    if (!subSection) notFound();
+
+    const [sectionArticles, trendingTopics] = await Promise.all([
+      getArticlesBySection(sectionSlug),
+      getTrendingTopics(),
+    ]);
+
+    const leadArticle = sectionArticles[0];
+    const gridArticles = sectionArticles.slice(1, 7);
+    const listArticles = sectionArticles.slice(7);
+
+    return (
+      <div className="min-h-screen">
+        <div className="container-news">
+          <Breadcrumbs items={[
+            { label: subSection.section.name, href: `/${sectionSlug}` },
+            { label: subSection.name, href: `/${sectionSlug}/${slug}` },
+          ]} />
+        </div>
+
+        <div className="container-news mb-6">
+          <div className="flex items-center gap-4">
+            <div className="w-1.5 h-10 rounded-full" style={{ backgroundColor: subSection.section.color }} />
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-tertiary)] mb-0.5">
+                {subSection.section.name}
+              </p>
+              <h1 className="text-2xl lg:text-3xl font-bold text-[var(--color-text-primary)]">
+                {subSection.name}
+              </h1>
+            </div>
+          </div>
+        </div>
+
+        <div className="container-news">
+          <TrendingRail topics={trendingTopics} />
+        </div>
+
+        <div className="container-news">
+          <div className="homepage-grid">
+            <div className="min-w-0 space-y-6">
+              {leadArticle ? (
+                <StoryCard article={leadArticle} variant="featured" showExcerpt imageAspect="aspect-[16/9]" priority />
+              ) : (
+                <div className="rounded-xl border border-[var(--color-border)] bg-white p-6 text-sm text-[var(--color-text-secondary)]">
+                  No stories published in this section yet.
+                </div>
+              )}
+              <div className="section-grid">
+                {gridArticles.map((a) => (
+                  <StoryCard key={a._id} article={a} />
+                ))}
+              </div>
+              {listArticles.length > 0 && (
+                <div>
+                  <h2 className="text-lg font-bold text-[var(--color-text-primary)] mb-3">
+                    More in {subSection.name}
+                  </h2>
+                  <div className="bg-[var(--color-surface-alt)] rounded-lg p-4">
+                    {listArticles.map((a) => (
+                      <HeadlineItem key={a._id} article={a} />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+            <aside className="hidden lg:block space-y-6" aria-label="Sidebar">
+              <AdSlot slotId="subsection-sidebar" width={300} height={250} />
+            </aside>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const relatedArticles = await getRelatedArticles(article, 4);
   const imageUrl = getArticleImageUrl(article, 1200, 675);
   const formattedDate = format(new Date(article.publishedAt), 'MMMM d, yyyy, h:mm a');
-  const articleUrl = `https://diarchnews.com/${sectionSlug}/${slug}`;
+  const articleUrl = getAbsoluteUrl(`/${sectionSlug}/${slug}`);
 
   const bodyBlocks = Array.isArray(article.body) && article.body.length > 0 ? article.body : null;
   const fallbackParagraphs = [article.excerpt];
@@ -104,7 +182,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       name: 'Diarch News',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://diarchnews.com/logo.png',
+        url: getAbsoluteUrl('/logo.png'),
       },
     },
     mainEntityOfPage: {

@@ -38,10 +38,14 @@ export const videoType = defineType({
       ],
     }),
     defineField({
+      name: 'muxVideo',
+      title: 'Mux Video',
+      type: 'mux.video',
+    }),
+    defineField({
       name: 'embedUrl',
-      title: 'Embed URL',
+      title: 'Embed URL (YouTube / Vimeo fallback)',
       type: 'url',
-      validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'duration',

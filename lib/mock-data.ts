@@ -73,15 +73,7 @@ export const topics: Topic[] = [
 // ─── Editions ────────────────────────────────────────────────────
 
 export const editions: Edition[] = [
-  { _id: 'e1', _type: 'edition', city: 'Delhi', slug: 'delhi', isDefault: true },
-  { _id: 'e2', _type: 'edition', city: 'Mumbai', slug: 'mumbai', isDefault: false },
-  { _id: 'e3', _type: 'edition', city: 'Bengaluru', slug: 'bengaluru', isDefault: false },
-  { _id: 'e4', _type: 'edition', city: 'Hyderabad', slug: 'hyderabad', isDefault: false },
-  { _id: 'e5', _type: 'edition', city: 'Chennai', slug: 'chennai', isDefault: false },
-  { _id: 'e6', _type: 'edition', city: 'Kolkata', slug: 'kolkata', isDefault: false },
-  { _id: 'e7', _type: 'edition', city: 'Pune', slug: 'pune', isDefault: false },
-  { _id: 'e8', _type: 'edition', city: 'Ahmedabad', slug: 'ahmedabad', isDefault: false },
-  { _id: 'e9', _type: 'edition', city: 'Patna', slug: 'patna', isDefault: false },
+  { _id: 'e9', _type: 'edition', city: 'Patna', slug: 'patna', isDefault: true },
 ];
 
 // ─── Articles ────────────────────────────────────────────────────

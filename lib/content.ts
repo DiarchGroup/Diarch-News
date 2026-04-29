@@ -1,5 +1,5 @@
 import groq from 'groq';
-import type { Article, Section, Topic, Video } from '@/types/content';
+import type { Article, Section, SubSection, Topic, Video } from '@/types/content';
 import {
   articles as mockArticles,
   getArticlesBySection as getMockArticlesBySection,
@@ -54,7 +54,7 @@ const authorProjection = `{
 
 const imageProjection = `{
   ...,
-  asset->
+  asset
 }`;
 
 const articleProjection = `{
@@ -93,6 +93,11 @@ const videoProjection = `{
   title,
   "slug": slug.current,
   "thumbnail": thumbnail${imageProjection},
+  "muxVideo": muxVideo.asset->{
+    playbackId,
+    assetId,
+    status
+  },
   embedUrl,
   duration,
   "section": section->${sectionProjection},
@@ -131,6 +136,9 @@ const breakingNewsQuery = groq`*[_type == "article" && isBreaking == true] | ord
 const latestHeadlinesQuery = groq`*[_type == "article"] | order(coalesce(publishedAt, _createdAt) desc)[0...4] { title }`;
 const videoBySlugQuery = groq`*[_type == "video" && slug.current == $slug][0] ${videoProjection}`;
 const allVideosQuery = groq`*[_type == "video"] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${videoProjection}`;
+const subSectionBySlugQuery = groq`*[_type == "subSection" && slug.current == $slug && section->slug.current == $sectionSlug][0] {
+  _id, _type, name, "slug": slug.current, "section": section->${sectionProjection}, order
+}`;
 
 async function sanityFetch<T>(query: string, params: Record<string, unknown> = {}): Promise<T | null> {
   if (!hasSanityConfig || !sanityClient) {
@@ -309,12 +317,14 @@ export async function getVideoBySlug(slug: string) {
   return video ?? mockVideos.find((v) => v.slug === slug) ?? null;
 }
 
-const FALLBACK_HEADLINES = [
-  'India Unveils ₹50,000 Crore AI Mission to Transform Governance and Healthcare',
-  'Sensex Surges Past 95,000 Mark as FII Inflows Hit Record High',
-  "ISRO's Gaganyaan Crew Successfully Completes First Orbital Maneuver",
-  'IPL 2026: Mumbai Indians Clinch Title in a Nail-Biting Super Over',
-];
+export async function getSubSectionBySlug(sectionSlug: string, subSectionSlug: string) {
+  return await sanityFetch<SubSection>(subSectionBySlugQuery, {
+    slug: subSectionSlug,
+    sectionSlug,
+  });
+}
+
+const FALLBACK_HEADLINES: string[] = [];
 
 export async function getBreakingNewsHeadlines(): Promise<string[]> {
   let articles = await sanityFetch<{ title: string }[]>(breakingNewsQuery);

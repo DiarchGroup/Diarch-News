@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- Background -->
+  <rect width="32" height="32" rx="4" fill="#1a1a2e"/>
+  <!-- Gold top bar -->
+  <rect x="4" y="3" width="24" height="5" rx="1" fill="#c9a84c"/>
+  <!-- Crimson D -->
+  <text x="16" y="22" font-family="Georgia, serif" font-size="18" font-weight="900" fill="#c0392b" text-anchor="middle" dominant-baseline="middle">D</text>
+  <!-- Navy bottom bar -->
+  <rect x="4" y="24" width="24" height="5" rx="1" fill="#1a1a6e"/>
+  <!-- NEWS text in bottom bar -->
+  <text x="16" y="26.5" font-family="Arial, sans-serif" font-size="4" font-weight="700" fill="white" text-anchor="middle" dominant-baseline="middle" letter-spacing="1">NEWS</text>
+</svg>

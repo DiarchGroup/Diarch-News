@@ -10,7 +10,7 @@ export const sanityConfig = {
   projectId,
   dataset,
   apiVersion,
-  useCdn: true,
+  useCdn: false,
 } as const;
 
 export const hasSanityConfig = useSanity && Boolean(projectId && dataset);

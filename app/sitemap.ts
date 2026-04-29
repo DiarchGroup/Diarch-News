@@ -1,8 +1,9 @@
 import type { MetadataRoute } from 'next';
 import { getAllSections, getArticlesBySection } from '@/lib/content';
+import { getSiteUrl } from '@/lib/site';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://diarch.news';
+  const baseUrl = getSiteUrl();
 
   const sections = await getAllSections();
 

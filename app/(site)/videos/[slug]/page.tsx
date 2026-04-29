@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { FiPlay, FiCalendar, FiArrowLeft } from 'react-icons/fi';
 import { format } from 'date-fns';
+import MuxPlayer from '@mux/mux-player-react';
 import { getVideoBySlug, getAllVideos } from '@/lib/content';
 import VideoCard from '@/app/components/cards/VideoCard';
 
@@ -60,7 +61,8 @@ export default async function VideoPage({ params }: VideoPageProps) {
 
   if (!video) notFound();
 
-  const embedUrl = toEmbedUrl(video.embedUrl);
+  const muxPlaybackId = video.muxVideo?.playbackId;
+  const embedUrl = video.embedUrl ? toEmbedUrl(video.embedUrl) : null;
   const related = allVideos.filter((v) => v.slug !== slug).slice(0, 6);
 
   return (
@@ -76,16 +78,24 @@ export default async function VideoPage({ params }: VideoPageProps) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Main video */}
         <div className="lg:col-span-8">
-          {/* Embed */}
+          {/* Player */}
           <div className="aspect-video w-full rounded-xl overflow-hidden bg-black">
-            <iframe
-              src={embedUrl}
-              title={video.title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-              referrerPolicy="strict-origin-when-cross-origin"
-              className="w-full h-full"
-            />
+            {muxPlaybackId ? (
+              <MuxPlayer
+                playbackId={muxPlaybackId}
+                metadata={{ video_title: video.title }}
+                className="w-full h-full"
+              />
+            ) : embedUrl ? (
+              <iframe
+                src={embedUrl}
+                title={video.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+                className="w-full h-full"
+              />
+            ) : null}
           </div>
 
           {/* Meta */}
