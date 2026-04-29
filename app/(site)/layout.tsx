@@ -3,6 +3,7 @@ import Header from '@/app/components/layout/Header';
 import Footer from '@/app/components/layout/Footer';
 import BackToTop from '@/app/components/ui/BackToTop';
 import { getBreakingNewsHeadlines } from '@/lib/content';
+import { getSiteUrl } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: {
@@ -10,8 +11,10 @@ export const metadata: Metadata = {
     template: "%s | Diarch News",
   },
   description:
-    "Breaking news, in-depth analysis, and comprehensive coverage across India, business, technology, sports, entertainment, and more. Stay informed with Diarch News.",
+    "Diarch News brings you breaking news, in-depth analysis, and comprehensive coverage across India, business, technology, sports, entertainment, and more. Stay informed with Diarch News.",
   keywords: [
+    "diarch news",
+    "diarchnews",
     "India news",
     "breaking news",
     "Diarch News",
@@ -20,10 +23,14 @@ export const metadata: Metadata = {
     "sports",
     "entertainment",
     "politics",
+    "Indian news website",
   ],
   authors: [{ name: 'Diarch News' }],
   creator: 'Diarch News',
   publisher: 'Diarch News',
+  alternates: {
+    canonical: getSiteUrl(),
+  },
   formatDetection: {
     email: false,
     telephone: false,
@@ -31,6 +38,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_IN',
+    url: getSiteUrl(),
     siteName: 'Diarch News',
     title: "Diarch News — India's Trusted News Source",
     description:
@@ -54,7 +62,62 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+  },
 };
+
+/* JSON-LD structured data for Google rich results */
+function OrganizationJsonLd() {
+  const siteUrl = getSiteUrl();
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'NewsMediaOrganization',
+    name: 'Diarch News',
+    alternateName: 'DiarchNews',
+    url: siteUrl,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${siteUrl}/logo.png`,
+      width: 512,
+      height: 512,
+    },
+    sameAs: [],
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    />
+  );
+}
+
+function WebSiteJsonLd() {
+  const siteUrl = getSiteUrl();
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Diarch News',
+    alternateName: 'DiarchNews',
+    url: siteUrl,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${siteUrl}/search?q={search_term_string}`,
+      },
+      'query-input': 'required name=search_term_string',
+    },
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    />
+  );
+}
 
 export default async function SiteLayout({
   children,
@@ -65,6 +128,8 @@ export default async function SiteLayout({
 
   return (
     <div className="min-h-full flex flex-col">
+      <OrganizationJsonLd />
+      <WebSiteJsonLd />
       <Header breakingNews={breakingNews} />
       <main className="flex-1 pt-4 lg:pt-10 pb-6 lg:pb-8" id="main-content">
         {children}

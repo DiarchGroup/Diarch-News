@@ -1,4 +1,4 @@
-const DEFAULT_SITE_URL = 'https://diarch.news';
+const DEFAULT_SITE_URL = 'https://www.diarchnews.com';
 
 export function getSiteUrl() {
   const url = process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL;
