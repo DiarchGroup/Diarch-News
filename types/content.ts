@@ -5,6 +5,7 @@ import type { PortableTextBlock } from '@portabletext/types';
 export interface Article {
   _id: string;
   _type: 'article';
+  language?: 'en' | 'hi';
   title: string;
   slug: string;
   excerpt: string;

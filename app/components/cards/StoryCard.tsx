@@ -14,6 +14,12 @@ interface StoryCardProps {
   priority?: boolean;
 }
 
+function articleHref(article: Article): string {
+  return article.language === 'hi'
+    ? `/hindi/${article.slug}`
+    : `/${article.section.slug}/${article.slug}`;
+}
+
 export default function StoryCard({
   article,
   variant = 'standard',
@@ -33,7 +39,7 @@ export default function StoryCard({
     return (
       <article className="group">
         <Link
-          href={`/${article.section.slug}/${article.slug}`}
+          href={articleHref(article)}
           className="flex gap-3 sm:gap-4"
         >
           {showImage && (
@@ -71,7 +77,7 @@ export default function StoryCard({
   if (variant === 'featured') {
     return (
       <article className="card group">
-        <Link href={`/${article.section.slug}/${article.slug}`} className="block">
+        <Link href={articleHref(article)} className="block">
           {showImage && (
             <div className={`relative card-image ${imageAspect}`}>
               <Image
@@ -120,7 +126,7 @@ export default function StoryCard({
   // Standard and Compact variants
   return (
     <article className="card group">
-      <Link href={`/${article.section.slug}/${article.slug}`} className="block">
+      <Link href={articleHref(article)} className="block">
         {showImage && (
           <div className={`relative card-image ${variant === 'compact' ? 'aspect-[16/10]' : imageAspect}`}>
             <Image

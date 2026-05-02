@@ -143,6 +143,12 @@ export default function Header({ breakingNews = [] }: HeaderProps) {
                   <FiChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${megaMenuOpen ? 'rotate-180' : ''}`} />
                 </button>
               )}
+              <Link
+                href="/hindi"
+                className="px-3 py-1.5 text-sm font-bold text-white bg-[var(--color-brand-crimson)] hover:bg-[var(--color-brand-crimson-dark)] rounded transition-colors ml-1"
+              >
+                हिंदी
+              </Link>
             </nav>
 
             {/* Right actions */}
@@ -258,6 +264,17 @@ export default function Header({ breakingNews = [] }: HeaderProps) {
                     )}
                   </div>
                 ))}
+              </div>
+
+              {/* Hindi link */}
+              <div className="mt-4 pt-4 border-t border-[var(--color-border)]">
+                <Link
+                  href="/hindi"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--color-brand-crimson)] text-white font-bold text-sm"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  हिंदी समाचार
+                </Link>
               </div>
 
               {/* Remaining sections not in navGroups */}

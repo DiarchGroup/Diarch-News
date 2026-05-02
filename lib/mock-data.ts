@@ -291,6 +291,130 @@ export const articles: Article[] = [
   ),
 ];
 
+// ─── Hindi Articles ───────────────────────────────────────────────
+
+function makeHindiArticle(
+  id: string,
+  title: string,
+  excerpt: string,
+  section: Section,
+  author: Author,
+  topicsList: Topic[],
+  slug: string,
+  opts: Partial<{ isFeatured: boolean; isBreaking: boolean; hoursAgo: number; readingTime: number }> = {}
+): Article {
+  const hoursAgo = opts.hoursAgo ?? Math.floor(Math.random() * 48);
+  const publishedAt = new Date(Date.now() - hoursAgo * 3600000).toISOString();
+  return {
+    _id: id,
+    _type: 'article',
+    language: 'hi',
+    title,
+    slug,
+    excerpt,
+    body: [],
+    heroImage: {
+      _type: 'image',
+      asset: { _ref: `img-${id}`, _type: 'reference' },
+      alt: title,
+    },
+    author,
+    section,
+    topics: topicsList,
+    publishedAt,
+    isFeatured: opts.isFeatured ?? false,
+    isBreaking: opts.isBreaking ?? false,
+    readingTime: opts.readingTime ?? Math.floor(Math.random() * 8) + 2,
+  };
+}
+
+export const hindiArticles: Article[] = [
+  makeHindiArticle('hi-1',
+    'भारत सरकार ने ₹50,000 करोड़ की AI मिशन योजना का ऐलान किया',
+    'केंद्र सरकार ने स्वास्थ्य, कृषि और शासन में आर्टिफिशियल इंटेलिजेंस को लागू करने के लिए 2028 तक की महत्वाकांक्षी योजना की घोषणा की।',
+    sections[0], authors[0], [topics[2], topics[7]],
+    'bharat-sarkar-ai-mission-yojana',
+    { isFeatured: true, isBreaking: true, hoursAgo: 1, readingTime: 6 }
+  ),
+  makeHindiArticle('hi-2',
+    'सेंसेक्स 95,000 के पार: विदेशी निवेशकों ने एक दिन में ₹12,000 करोड़ लगाए',
+    'शेयर बाजार में ऐतिहासिक उछाल, FII निवेश के चलते बाजार ने नया रिकॉर्ड बनाया।',
+    sections[2], authors[3], [topics[0]],
+    'sensex-95000-par-fii-nivesh',
+    { isFeatured: true, hoursAgo: 2, readingTime: 4 }
+  ),
+  makeHindiArticle('hi-3',
+    'गगनयान मिशन सफल: भारतीय अंतरिक्ष यात्रियों ने पहली कक्षा पूरी की',
+    'इसरो के तीन अंतरिक्ष यात्रियों ने 400 किमी ऊंचाई पर पहला ऑर्बिटल मैन्युवर सफलतापूर्वक किया।',
+    sections[7], authors[0], [topics[5]],
+    'gaganyaan-mission-safal-pehli-kaksha',
+    { isFeatured: true, hoursAgo: 3, readingTime: 5 }
+  ),
+  makeHindiArticle('hi-4',
+    'IPL 2026: मुंबई इंडियंस ने सुपर ओवर में जीता खिताब',
+    'जसप्रीत बुमराह की शानदार गेंदबाजी से मुंबई इंडियंस ने वानखेड़े स्टेडियम में चेन्नई को हराया।',
+    sections[5], authors[2], [topics[1]],
+    'ipl-2026-mumbai-indians-super-over',
+    { hoursAgo: 2, readingTime: 5 }
+  ),
+  makeHindiArticle('hi-5',
+    'दिल्ली मेट्रो फेज 5: 65 नए स्टेशनों को मिली कैबिनेट मंजूरी',
+    'द्वारका, नजफगढ़ और ग्रेटर नोएडा को जोड़ने वाले नए रूट पर काम जल्द शुरू होगा।',
+    sections[0], authors[0], [topics[7]],
+    'delhi-metro-phase-5-cabinet-manjuri',
+    { hoursAgo: 5, readingTime: 4 }
+  ),
+  makeHindiArticle('hi-6',
+    'CBSE ने की बड़ी घोषणा: 2028 तक बोर्ड परीक्षाएं पूरी तरह डिजिटल होंगी',
+    'AI प्रॉक्टरिंग और कंप्यूटर आधारित परीक्षा प्रणाली लागू करने की चरणबद्ध योजना जारी।',
+    sections[6], authors[0], [topics[8]],
+    'cbse-board-pariksha-digital-2028',
+    { hoursAgo: 6, readingTime: 4 }
+  ),
+  makeHindiArticle('hi-7',
+    'शाहरुख खान की नई फिल्म ने तोड़े सारे रिकॉर्ड, पहले वीकेंड में ₹350 करोड़ की कमाई',
+    'एक्शन थ्रिलर ने वैश्विक स्तर पर तीन दिनों में बॉक्स ऑफिस का नया रिकॉर्ड बनाया।',
+    sections[4], authors[4], [topics[9]],
+    'shahrukh-khan-film-box-office-record',
+    { hoursAgo: 4, readingTime: 3 }
+  ),
+  makeHindiArticle('hi-8',
+    'RBI ने रेपो रेट 6% पर बनाए रखा, अगस्त में कटौती के संकेत',
+    'महंगाई के 4% लक्ष्य के करीब पहुंचने पर केंद्रीय बैंक ने सतर्क रुख बरकरार रखा।',
+    sections[2], authors[3], [topics[0]],
+    'rbi-repo-rate-6-percent-august-katauti',
+    { hoursAgo: 5, readingTime: 4 }
+  ),
+  makeHindiArticle('hi-9',
+    'IIT प्रवेश में बदलाव: JEE एडवांस्ड में अब होगा एप्टीट्यूड राउंड भी',
+    'नई व्यवस्था में तकनीकी परीक्षा के साथ व्यवहारिक और योग्यता परीक्षण भी शामिल किया जाएगा।',
+    sections[6], authors[0], [topics[8]],
+    'iit-jee-advanced-aptitude-round',
+    { hoursAgo: 15, readingTime: 4 }
+  ),
+  makeHindiArticle('hi-10',
+    'मानसून 2026: IMD का अनुमान — देशभर में सामान्य से अधिक बारिश',
+    'लगातार दो साल कम बारिश के बाद किसानों को राहत देने वाला मौसम विभाग का पूर्वानुमान।',
+    sections[0], authors[0], [],
+    'mansoon-2026-imd-anuman-adhik-baarish',
+    { hoursAgo: 6, readingTime: 3 }
+  ),
+  makeHindiArticle('hi-11',
+    'टाटा की EV बैटरी गीगाफैक्ट्री ने तमिलनाडु में शुरू किया उत्पादन',
+    '₹30,000 करोड़ की लागत से बना यह संयंत्र देश का सबसे बड़ा लिथियम-आयन बैटरी प्लांट है।',
+    sections[2], authors[3], [topics[4]],
+    'tata-ev-battery-gigafactory-tamilnadu',
+    { hoursAgo: 9, readingTime: 4 }
+  ),
+  makeHindiArticle('hi-12',
+    'कान्स 2026: भारतीय फिल्म "द लास्ट मानसून" ने जीता पाल्मे डी\'ओर',
+    'निर्देशक अदिति रॉय यह पुरस्कार जीतने वाली पहली भारतीय फिल्मकार बनीं।',
+    sections[4], authors[4], [topics[9]],
+    'cannes-2026-the-last-monsoon-palme-dor',
+    { hoursAgo: 14, readingTime: 4 }
+  ),
+];
+
 // ─── Videos ──────────────────────────────────────────────────────
 
 export const videos: Video[] = [

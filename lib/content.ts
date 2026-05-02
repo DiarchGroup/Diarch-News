@@ -2,6 +2,7 @@ import groq from 'groq';
 import type { Article, Section, SubSection, Topic, Video } from '@/types/content';
 import {
   articles as mockArticles,
+  hindiArticles as mockHindiArticles,
   getArticlesBySection as getMockArticlesBySection,
   getRelatedArticles as getMockRelatedArticles,
   getTrendingTopics as getMockTrendingTopics,
@@ -318,10 +319,27 @@ export async function getVideoBySlug(slug: string) {
 }
 
 export async function getSubSectionBySlug(sectionSlug: string, subSectionSlug: string) {
-  return await sanityFetch<SubSection>(subSectionBySlugQuery, {
+  const subSection = await sanityFetch<SubSection>(subSectionBySlugQuery, {
     slug: subSectionSlug,
     sectionSlug,
   });
+  if (subSection) return subSection;
+
+  const section = mockSections.find((s) => s.slug === sectionSlug);
+  if (!section) return null;
+
+  const name = subSectionSlug
+    .split('-')
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+
+  return {
+    _id: `mock-${sectionSlug}-${subSectionSlug}`,
+    _type: 'subSection' as const,
+    name,
+    slug: subSectionSlug,
+    section,
+  };
 }
 
 const FALLBACK_HEADLINES: string[] = [];
@@ -333,4 +351,12 @@ export async function getBreakingNewsHeadlines(): Promise<string[]> {
   }
   if (!articles || articles.length === 0) return FALLBACK_HEADLINES;
   return articles.map((a) => a.title);
+}
+
+export async function getHindiArticles(limit = 24): Promise<Article[]> {
+  return mockHindiArticles.slice(0, limit);
+}
+
+export async function getHindiArticleBySlug(slug: string): Promise<Article | null> {
+  return mockHindiArticles.find((a) => a.slug === slug) ?? null;
 }

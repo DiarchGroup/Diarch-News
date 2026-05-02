@@ -10,6 +10,12 @@ interface HeadlineItemProps {
   showTime?: boolean;
 }
 
+function articleHref(article: Article): string {
+  return article.language === 'hi'
+    ? `/hindi/${article.slug}`
+    : `/${article.section.slug}/${article.slug}`;
+}
+
 export default function HeadlineItem({
   article,
   showIndex = false,
@@ -22,7 +28,7 @@ export default function HeadlineItem({
   return (
     <article className="group py-3 border-b border-[var(--color-border)] last:border-b-0">
       <Link
-        href={`/${article.section.slug}/${article.slug}`}
+        href={articleHref(article)}
         className="flex gap-3"
       >
         {showIndex && (

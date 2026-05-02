@@ -87,8 +87,8 @@ export default function MegaMenu({ isOpen, onClose, triggerRef }: MegaMenuProps)
           <span className="font-bold text-[var(--color-text-primary)]">Edition</span>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             {editions.map((edition) => (
-              <Link 
-                key={edition._id} 
+              <Link
+                key={edition._id}
                 href={`/edition/${edition.slug}`}
                 className="text-[var(--color-text-primary)] hover:underline"
                 onClick={onClose}
@@ -97,6 +97,13 @@ export default function MegaMenu({ isOpen, onClose, triggerRef }: MegaMenuProps)
               </Link>
             ))}
           </div>
+          <Link
+            href="/hindi"
+            className="ml-auto px-3 py-1 rounded bg-[var(--color-brand-crimson)] text-white font-bold text-[13px] hover:bg-[var(--color-brand-crimson-dark)] transition-colors"
+            onClick={onClose}
+          >
+            हिंदी
+          </Link>
         </div>
 
         {/* Multi-column Navigation */}
