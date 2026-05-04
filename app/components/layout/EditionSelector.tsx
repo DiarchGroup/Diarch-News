@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { FiMapPin, FiChevronDown } from 'react-icons/fi';
 import { Edition } from '@/types/content';
 
@@ -9,6 +10,7 @@ interface EditionSelectorProps {
 }
 
 export default function EditionSelector({ editions }: EditionSelectorProps) {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [selected, setSelected] = useState(editions.find(e => e.isDefault) || editions[0]);
 
@@ -16,6 +18,7 @@ export default function EditionSelector({ editions }: EditionSelectorProps) {
     setSelected(edition);
     setIsOpen(false);
     window.localStorage.setItem('preferred-edition', edition.slug);
+    router.push(`/edition/${edition.slug}`);
   };
 
   return (
