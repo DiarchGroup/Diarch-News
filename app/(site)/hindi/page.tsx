@@ -14,9 +14,16 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function HindiHomePage() {
+export default async function HindiHomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ cat?: string }>;
+}) {
+  const params = await searchParams;
+  const category = params.cat || 'all';
+
   const [articles, trendingTopics] = await Promise.all([
-    getHindiArticles(),
+    getHindiArticles(24, category),
     getTrendingTopics(),
   ]);
 
@@ -26,7 +33,7 @@ export default async function HindiHomePage() {
   const listArticles = articles.slice(10);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen -mt-4 lg:-mt-10">
       {/* Hindi Header Banner */}
       <div className="bg-[var(--color-brand-crimson)] text-white">
         <div className="container-news py-4">
@@ -47,64 +54,72 @@ export default async function HindiHomePage() {
       <div className="container-news mt-6">
         <div className="homepage-grid">
           <div className="min-w-0 space-y-8">
-            {/* Lead Story */}
-            {leadArticle && (
-              <StoryCard
-                article={leadArticle}
-                variant="featured"
-                showExcerpt
-                imageAspect="aspect-[16/9]"
-                priority
-              />
-            )}
-
-            <AdSlot slotId="hindi-banner" width={728} height={90} />
-
-            {/* Featured Grid — 3 columns */}
-            {featuredArticles.length > 0 && (
-              <div>
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="w-1 h-5 bg-[var(--color-brand-crimson)] rounded-full" />
-                  <h2 className="text-base font-bold text-[var(--color-text-primary)]">प्रमुख खबरें</h2>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {featuredArticles.map((article) => (
-                    <StoryCard key={article._id} article={article} />
-                  ))}
-                </div>
+            {articles.length === 0 ? (
+              <div className="py-16 text-center text-[var(--color-text-tertiary)]">
+                <p className="text-lg">इस श्रेणी में कोई समाचार उपलब्ध नहीं है।</p>
               </div>
-            )}
+            ) : (
+              <>
+                {/* Lead Story */}
+                {leadArticle && (
+                  <StoryCard
+                    article={leadArticle}
+                    variant="featured"
+                    showExcerpt
+                    imageAspect="aspect-[16/9]"
+                    priority
+                  />
+                )}
 
-            {/* Wider Grid */}
-            {gridArticles.length > 0 && (
-              <div>
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="w-1 h-5 bg-[var(--color-brand-crimson)] rounded-full" />
-                  <h2 className="text-base font-bold text-[var(--color-text-primary)]">और खबरें</h2>
-                </div>
-                <div className="section-grid">
-                  {gridArticles.map((article) => (
-                    <StoryCard key={article._id} article={article} />
-                  ))}
-                </div>
-              </div>
-            )}
+                <AdSlot slotId="hindi-banner" width={728} height={90} />
 
-            <AdSlot slotId="hindi-inline" width={728} height={90} />
+                {/* Featured Grid — 3 columns */}
+                {featuredArticles.length > 0 && (
+                  <div>
+                    <div className="flex items-center gap-2 mb-4">
+                      <span className="w-1 h-5 bg-[var(--color-brand-crimson)] rounded-full" />
+                      <h2 className="text-base font-bold text-[var(--color-text-primary)]">प्रमुख खबरें</h2>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      {featuredArticles.map((article) => (
+                        <StoryCard key={article._id} article={article} />
+                      ))}
+                    </div>
+                  </div>
+                )}
 
-            {/* Headline List */}
-            {listArticles.length > 0 && (
-              <div>
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="w-1 h-5 bg-[var(--color-brand-crimson)] rounded-full" />
-                  <h2 className="text-base font-bold text-[var(--color-text-primary)]">ताज़ा समाचार</h2>
-                </div>
-                <div className="bg-[var(--color-surface-alt)] rounded-lg p-4">
-                  {listArticles.map((article) => (
-                    <HeadlineItem key={article._id} article={article} />
-                  ))}
-                </div>
-              </div>
+                {/* Wider Grid */}
+                {gridArticles.length > 0 && (
+                  <div>
+                    <div className="flex items-center gap-2 mb-4">
+                      <span className="w-1 h-5 bg-[var(--color-brand-crimson)] rounded-full" />
+                      <h2 className="text-base font-bold text-[var(--color-text-primary)]">और खबरें</h2>
+                    </div>
+                    <div className="section-grid">
+                      {gridArticles.map((article) => (
+                        <StoryCard key={article._id} article={article} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <AdSlot slotId="hindi-inline" width={728} height={90} />
+
+                {/* Headline List */}
+                {listArticles.length > 0 && (
+                  <div>
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="w-1 h-5 bg-[var(--color-brand-crimson)] rounded-full" />
+                      <h2 className="text-base font-bold text-[var(--color-text-primary)]">ताज़ा समाचार</h2>
+                    </div>
+                    <div className="bg-[var(--color-surface-alt)] rounded-lg p-4">
+                      {listArticles.map((article) => (
+                        <HeadlineItem key={article._id} article={article} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </div>
 

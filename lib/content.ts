@@ -82,6 +82,8 @@ const articleProjection = `{
   isFeatured,
   isBreaking,
   readingTime,
+  language,
+  hindiCategory,
   seoTitle,
   seoDescription,
   "ogImage": ogImage${imageProjection},
@@ -353,8 +355,23 @@ export async function getBreakingNewsHeadlines(): Promise<string[]> {
   return articles.map((a) => a.title);
 }
 
-export async function getHindiArticles(limit = 24): Promise<Article[]> {
-  return mockHindiArticles.slice(0, limit);
+export async function getHindiArticles(limit = 24, category?: string): Promise<Article[]> {
+  if (hasSanityConfig) {
+    const categoryFilter = category && category !== 'all'
+      ? ` && hindiCategory == "${category}"`
+      : '';
+    const sanityArticles = await sanityFetch<SanityArticle[]>(
+      groq`*[_type == "article" && language == "hi"${categoryFilter}] | order(publishedAt desc) [0...$limit] ${articleProjection}`,
+      { limit }
+    );
+    const normalized = normalizeArticles(sanityArticles);
+    if (hasArticles(normalized)) return normalized;
+  }
+  let articles = mockHindiArticles;
+  if (category && category !== 'all') {
+    articles = articles.filter((a) => a.hindiCategory === category);
+  }
+  return articles.slice(0, limit);
 }
 
 export async function getHindiArticleBySlug(slug: string): Promise<Article | null> {

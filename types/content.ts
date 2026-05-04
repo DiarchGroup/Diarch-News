@@ -21,6 +21,7 @@ export interface Article {
   isFeatured: boolean;
   isBreaking?: boolean;
   readingTime?: number;
+  hindiCategory?: string;
   seoTitle?: string;
   seoDescription?: string;
   ogImage?: SanityImage;

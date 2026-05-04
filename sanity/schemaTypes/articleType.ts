@@ -166,6 +166,37 @@ export const articleType = defineType({
         }),
       ],
     }),
+    defineField({
+      name: 'language',
+      title: 'Language',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'English', value: 'en' },
+          { title: 'Hindi', value: 'hi' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'en',
+    }),
+    defineField({
+      name: 'hindiCategory',
+      title: 'Hindi Category',
+      type: 'string',
+      description: 'Only for Hindi articles',
+      options: {
+        list: [
+          { title: 'राष्ट्रीय', value: 'rashtriya' },
+          { title: 'राज्य',     value: 'rajya' },
+          { title: 'खेल',       value: 'khel' },
+          { title: 'मनोरंजन',  value: 'manoranjan' },
+          { title: 'व्यापार',  value: 'vyapaar' },
+          { title: 'तकनीक',    value: 'taknik' },
+          { title: 'विदेश',    value: 'videsh' },
+        ],
+      },
+      hidden: ({ document }) => document?.language !== 'hi',
+    }),
   ],
   preview: {
     select: {

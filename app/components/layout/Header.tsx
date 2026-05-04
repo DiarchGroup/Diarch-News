@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { FiSearch, FiMenu, FiX, FiChevronDown, FiClock } from 'react-icons/fi';
 import { sections, editions } from '@/lib/mock-data';
@@ -21,6 +22,36 @@ const navGroups = [
   { title: 'Sports', links: ['Cricket', 'Football', 'Tennis', 'Olympics', 'Esports'] },
   { title: 'Lifestyle', links: ['Travel', 'Fitness', 'Food', 'Fashion', 'Relationships'] },
 ];
+
+const hindiSectionNames: Record<string, string> = {
+  india: 'भारत',
+  world: 'विश्व',
+  business: 'व्यापार',
+  technology: 'तकनीक',
+  entertainment: 'मनोरंजन',
+  sports: 'खेल',
+  education: 'शिक्षा',
+  science: 'विज्ञान',
+  lifestyle: 'जीवनशैली',
+  opinion: 'विचार',
+  videos: 'वीडियो',
+  city: 'शहर',
+};
+
+const sectionToHindiCat: Record<string, string> = {
+  india: 'rashtriya',
+  world: 'videsh',
+  business: 'vyapaar',
+  technology: 'taknik',
+  entertainment: 'manoranjan',
+  sports: 'khel',
+  education: 'rashtriya',
+  science: 'rashtriya',
+  lifestyle: 'rashtriya',
+  opinion: 'rashtriya',
+  videos: 'all',
+  city: 'rajya',
+};
 
 export default function Header({ breakingNews = [] }: HeaderProps) {
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
@@ -60,6 +91,9 @@ export default function Header({ breakingNews = [] }: HeaderProps) {
       setMobileMenuOpen(false);
     }
   }, []);
+
+  const pathname = usePathname();
+  const isHindi = pathname.startsWith('/hindi');
 
   const primarySections = sections.slice(0, 8);
   const moreSections = sections.slice(8);
@@ -121,16 +155,24 @@ export default function Header({ breakingNews = [] }: HeaderProps) {
 
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center gap-0.5 flex-1 justify-center" aria-label="Main navigation">
-              {primarySections.map((section) => (
-                <Link
-                  key={section._id}
-                  href={`/${section.slug}`}
-                  className="px-3 py-2 text-sm font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-brand-crimson)] transition-colors relative group"
-                >
-                  {section.name}
-                  <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-[var(--color-brand-crimson)] transition-all duration-200 group-hover:w-full" />
-                </Link>
-              ))}
+              {primarySections.map((section) => {
+                const href = isHindi
+                  ? `/hindi?cat=${sectionToHindiCat[section.slug] ?? 'all'}`
+                  : `/${section.slug}`;
+                const label = isHindi
+                  ? (hindiSectionNames[section.slug] ?? section.name)
+                  : section.name;
+                return (
+                  <Link
+                    key={section._id}
+                    href={href}
+                    className="px-3 py-2 text-sm font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-brand-crimson)] transition-colors relative group"
+                  >
+                    {label}
+                    <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-[var(--color-brand-crimson)] transition-all duration-200 group-hover:w-full" />
+                  </Link>
+                );
+              })}
               {moreSections.length > 0 && (
                 <button
                   ref={moreButtonRef}
@@ -139,15 +181,15 @@ export default function Header({ breakingNews = [] }: HeaderProps) {
                   aria-expanded={megaMenuOpen}
                   aria-controls="mega-menu"
                 >
-                  More
+                  {isHindi ? 'और' : 'More'}
                   <FiChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${megaMenuOpen ? 'rotate-180' : ''}`} />
                 </button>
               )}
               <Link
-                href="/hindi"
+                href={isHindi ? '/' : '/hindi'}
                 className="px-3 py-1.5 text-sm font-bold text-white bg-[var(--color-brand-crimson)] hover:bg-[var(--color-brand-crimson-dark)] rounded transition-colors ml-1"
               >
-                हिंदी
+                {isHindi ? 'English' : 'हिंदी'}
               </Link>
             </nav>
 
@@ -203,6 +245,7 @@ export default function Header({ breakingNews = [] }: HeaderProps) {
           isOpen={megaMenuOpen}
           onClose={() => setMegaMenuOpen(false)}
           triggerRef={moreButtonRef}
+          isHindi={isHindi}
         />
 
         {/* ── Mobile Menu ─────────────────────────────────────────── */}
@@ -269,11 +312,11 @@ export default function Header({ breakingNews = [] }: HeaderProps) {
               {/* Hindi link */}
               <div className="mt-4 pt-4 border-t border-[var(--color-border)]">
                 <Link
-                  href="/hindi"
+                  href={isHindi ? '/' : '/hindi'}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--color-brand-crimson)] text-white font-bold text-sm"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  हिंदी समाचार
+                  {isHindi ? 'English News' : 'हिंदी समाचार'}
                 </Link>
               </div>
 
