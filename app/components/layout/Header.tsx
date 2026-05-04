@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { FiSearch, FiMenu, FiX, FiChevronDown, FiClock } from 'react-icons/fi';
 import { sections, editions } from '@/lib/mock-data';
 import MegaMenu from './MegaMenu';
@@ -117,6 +118,12 @@ export default function Header({ breakingNews = [] }: HeaderProps) {
               </span>
             </div>
             <div className="flex items-center gap-4">
+              <Link
+                href={isHindi ? '/' : '/hindi'}
+                className="lg:hidden text-[10px] font-bold tracking-wide text-white bg-[var(--color-brand-crimson)] px-2 py-0.5 rounded hover:bg-[var(--color-brand-crimson-dark)] transition-colors"
+              >
+                {isHindi ? 'ENG' : 'हिंदी'}
+              </Link>
               <EditionSelector editions={editions} />
               <span className="hidden sm:inline text-[var(--color-brand-silver)] hover:text-white cursor-pointer transition-colors">
                 E-Paper
@@ -130,27 +137,13 @@ export default function Header({ breakingNews = [] }: HeaderProps) {
           <div className="container-news flex items-center justify-between h-14 lg:h-16">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="Diarch News Home">
-              <div className="flex items-center">
-                <div className="flex flex-col items-center leading-none">
-                  <span className="text-[0.5rem] font-bold tracking-[0.15em] text-[var(--color-brand-gold)] bg-[var(--color-brand-gold)]/10 px-2 py-0.5 rounded-t-sm">
-                    DIARCH
-                  </span>
-                  <span className="text-2xl lg:text-3xl font-black text-[var(--color-brand-crimson)] -mt-0.5 font-display">
-                    D
-                  </span>
-                  <span className="text-[0.5rem] font-bold tracking-[0.2em] text-white bg-[var(--color-brand-navy)] px-2 py-0.5 rounded-b-sm -mt-0.5">
-                    NEWS
-                  </span>
-                </div>
-                <div className="ml-1.5 hidden sm:block">
-                  <span className="text-lg lg:text-xl font-extrabold text-[var(--color-text-primary)] tracking-tight">
-                    Diarch
-                  </span>
-                  <span className="text-lg lg:text-xl font-extrabold text-[var(--color-brand-crimson)] tracking-tight ml-0.5">
-                    News
-                  </span>
-                </div>
-              </div>
+              <Image
+                src="/wide-logo.jpg"
+                alt="Diarch News"
+                height={48}
+                width={120}
+                className="h-10 lg:h-12 w-auto object-contain"
+              />
             </Link>
 
             {/* Desktop Navigation */}

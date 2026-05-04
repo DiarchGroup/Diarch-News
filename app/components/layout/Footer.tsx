@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { FiTwitter, FiFacebook, FiInstagram, FiYoutube, FiRss } from 'react-icons/fi';
 import { sections } from '@/lib/mock-data';
 
@@ -24,23 +25,13 @@ export default function Footer() {
           {/* Brand column */}
           <div className="sm:col-span-2 md:col-span-1 -mt-2">
             <Link href="/" className="inline-block mb-4">
-              <div className="flex items-center">
-                <div className="flex flex-col items-center leading-none">
-                  <span className="text-[0.5rem] font-bold tracking-[0.15em] text-[var(--color-brand-gold)] bg-[var(--color-brand-gold)]/10 px-2 py-0.5 rounded-t-sm">
-                    DIARCH
-                  </span>
-                  <span className="text-2xl font-black text-[var(--color-brand-crimson)] -mt-0.5 font-display">
-                    D
-                  </span>
-                  <span className="text-[0.5rem] font-bold tracking-[0.2em] text-white bg-[var(--color-brand-navy)] px-2 py-0.5 rounded-b-sm -mt-0.5">
-                    NEWS
-                  </span>
-                </div>
-                <div className="ml-1.5">
-                  <span className="text-lg font-extrabold text-white tracking-tight">Diarch</span>
-                  <span className="text-lg font-extrabold text-[var(--color-brand-crimson)] tracking-tight ml-0.5">News</span>
-                </div>
-              </div>
+              <Image
+                src="/wide-logo.jpg"
+                alt="Diarch News"
+                height={40}
+                width={100}
+                className="h-10 w-auto object-contain"
+              />
             </Link>
             <p className="text-sm text-[var(--color-brand-silver)] leading-relaxed mb-4">
               India&apos;s trusted source for breaking news, in-depth analysis, and comprehensive coverage across politics, business, technology, sports, and entertainment.
