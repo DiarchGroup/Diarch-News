@@ -112,7 +112,7 @@ const videoProjection = `{
 const sectionsQuery = groq`*[_type == "section"] | order(order asc, name asc) ${sectionProjection}`;
 const topicsQuery = groq`*[_type == "topic"] | order(name asc) ${topicProjection}`;
 const trendingTopicsQuery = groq`*[_type == "topic" && isTrending == true] | order(name asc) ${topicProjection}`;
-const homepageArticlesQuery = groq`*[_type == "article"] | order(coalesce(publishedAt, _createdAt) desc)[0...24] ${articleProjection}`;
+const homepageArticlesQuery = groq`*[_type == "article" && language != "hi"] | order(coalesce(publishedAt, _createdAt) desc)[0...24] ${articleProjection}`;
 const videosQuery = groq`*[_type == "video"] | order(coalesce(publishedAt, _createdAt) desc)[0...6] ${videoProjection}`;
 const articleBySlugQuery = groq`*[_type == "article" && slug.current == $slug][0] ${articleProjection}`;
 const relatedArticlesQuery = groq`*[
@@ -135,8 +135,8 @@ const searchArticlesQuery = groq`*[
     count(topics[]->[name match $term]) > 0
   )
 ] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleProjection}`;
-const breakingNewsQuery = groq`*[_type == "article" && isBreaking == true] | order(coalesce(publishedAt, _createdAt) desc)[0...4] { title }`;
-const latestHeadlinesQuery = groq`*[_type == "article"] | order(coalesce(publishedAt, _createdAt) desc)[0...4] { title }`;
+const breakingNewsQuery = groq`*[_type == "article" && isBreaking == true && language != "hi"] | order(coalesce(publishedAt, _createdAt) desc)[0...4] { title }`;
+const latestHeadlinesQuery = groq`*[_type == "article" && language != "hi"] | order(coalesce(publishedAt, _createdAt) desc)[0...4] { title }`;
 const videoBySlugQuery = groq`*[_type == "video" && slug.current == $slug][0] ${videoProjection}`;
 const allVideosQuery = groq`*[_type == "video"] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${videoProjection}`;
 const subSectionBySlugQuery = groq`*[_type == "subSection" && slug.current == $slug && section->slug.current == $sectionSlug][0] {
@@ -375,5 +375,13 @@ export async function getHindiArticles(limit = 24, category?: string): Promise<A
 }
 
 export async function getHindiArticleBySlug(slug: string): Promise<Article | null> {
+  if (hasSanityConfig) {
+    const article = await sanityFetch<SanityArticle>(
+      groq`*[_type == "article" && language == "hi" && slug.current == $slug][0] ${articleProjection}`,
+      { slug }
+    );
+    const normalized = normalizeArticle(article);
+    if (normalized) return normalized;
+  }
   return mockHindiArticles.find((a) => a.slug === slug) ?? null;
 }

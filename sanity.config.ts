@@ -5,7 +5,7 @@ import { muxInput } from 'sanity-plugin-mux-input';
 import { schemaTypes } from '@/sanity/schemaTypes';
 import { helpTool } from '@/sanity/plugins/helpTool';
 
-const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'xd9pnipe';
+const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 't0lc5p3t';
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
 
 export default defineConfig({
