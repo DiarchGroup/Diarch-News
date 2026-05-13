@@ -108,6 +108,12 @@ export const articleType = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: 'subSection',
+      title: 'Sub-Section',
+      type: 'reference',
+      to: [{ type: 'subSection' }],
+    }),
+    defineField({
       name: 'topics',
       title: 'Topics',
       type: 'array',

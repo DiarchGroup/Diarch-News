@@ -6,14 +6,17 @@ import { PortableText } from '@portabletext/react';
 import {
   getArticleBySlug,
   getArticlesBySection,
+  getArticlesBySubSection,
   getAllSections,
   getRelatedArticles,
   getSubSectionBySlug,
+  getSubSectionsBySection,
   getTrendingTopics,
 } from '@/lib/content';
 import { getArticleImageUrl, getOpenGraphImageUrl } from '@/lib/image';
 import { getAbsoluteUrl } from '@/lib/site';
 import Breadcrumbs from '@/app/components/layout/Breadcrumbs';
+import SectionSubNav from '@/app/components/layout/SectionSubNav';
 import Badge from '@/app/components/ui/Badge';
 import ShareBar from '@/app/components/ui/ShareBar';
 import StoryCard from '@/app/components/cards/StoryCard';
@@ -83,14 +86,15 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     const subSection = await getSubSectionBySlug(sectionSlug, slug);
     if (!subSection) notFound();
 
-    const [sectionArticles, trendingTopics] = await Promise.all([
-      getArticlesBySection(sectionSlug),
+    const [subSectionArticles, subSections, trendingTopics] = await Promise.all([
+      getArticlesBySubSection(sectionSlug, slug),
+      getSubSectionsBySection(sectionSlug),
       getTrendingTopics(),
     ]);
 
-    const leadArticle = sectionArticles[0];
-    const gridArticles = sectionArticles.slice(1, 7);
-    const listArticles = sectionArticles.slice(7);
+    const leadArticle = subSectionArticles[0];
+    const gridArticles = subSectionArticles.slice(1, 7);
+    const listArticles = subSectionArticles.slice(7);
 
     return (
       <div className="min-h-screen">
@@ -114,6 +118,10 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             </div>
           </div>
         </div>
+
+        {subSections.length > 0 && (
+          <SectionSubNav subSections={subSections} activeSlug={slug} sectionSlug={sectionSlug} />
+        )}
 
         <div className="container-news">
           <TrendingRail topics={trendingTopics} />

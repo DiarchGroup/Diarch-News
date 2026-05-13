@@ -1,23 +1,26 @@
 // Mock data for Diarch News development
 // This file provides realistic sample data for all components
 
-import { Article, Section, Topic, Author, Video, Edition, PromoCard } from '@/types/content';
+import { Article, Section, SubSection, Topic, Author, Video, Edition, PromoCard } from '@/types/content';
 
 // ─── Sections ────────────────────────────────────────────────────
 
 export const sections: Section[] = [
-  { _id: 's1', _type: 'section', name: 'India', slug: 'india', color: '#E3120B', order: 1 },
-  { _id: 's2', _type: 'section', name: 'World', slug: 'world', color: '#1565C0', order: 2 },
-  { _id: 's3', _type: 'section', name: 'Business', slug: 'business', color: '#2E7D32', order: 3 },
-  { _id: 's4', _type: 'section', name: 'Technology', slug: 'technology', color: '#6A1B9A', order: 4 },
-  { _id: 's5', _type: 'section', name: 'Entertainment', slug: 'entertainment', color: '#E65100', order: 5 },
-  { _id: 's6', _type: 'section', name: 'Sports', slug: 'sports', color: '#00838F', order: 6 },
-  { _id: 's7', _type: 'section', name: 'Education', slug: 'education', color: '#4527A0', order: 7 },
-  { _id: 's8', _type: 'section', name: 'Science', slug: 'science', color: '#00695C', order: 8 },
-  { _id: 's9', _type: 'section', name: 'Lifestyle', slug: 'lifestyle', color: '#AD1457', order: 9 },
-  { _id: 's10', _type: 'section', name: 'Opinion', slug: 'opinion', color: '#4E342E', order: 10 },
-  { _id: 's11', _type: 'section', name: 'Videos', slug: 'videos', color: '#C62828', order: 11 },
-  { _id: 's12', _type: 'section', name: 'City', slug: 'city', color: '#37474F', order: 12 },
+  { _id: 's1',  _type: 'section', name: 'India',         hindiName: 'भारत',       slug: 'india',         color: '#E3120B', order: 1 },
+  { _id: 's2',  _type: 'section', name: 'World',         hindiName: 'विश्व',      slug: 'world',         color: '#1565C0', order: 2 },
+  { _id: 's3',  _type: 'section', name: 'Business',      hindiName: 'व्यापार',    slug: 'business',      color: '#2E7D32', order: 3 },
+  { _id: 's4',  _type: 'section', name: 'Technology',    hindiName: 'तकनीक',      slug: 'technology',    color: '#6A1B9A', order: 4 },
+  { _id: 's5',  _type: 'section', name: 'Entertainment', hindiName: 'मनोरंजन',   slug: 'entertainment', color: '#E65100', order: 5 },
+  { _id: 's6',  _type: 'section', name: 'Sports',        hindiName: 'खेल',        slug: 'sports',        color: '#00838F', order: 6 },
+  { _id: 's7',  _type: 'section', name: 'Education',     hindiName: 'शिक्षा',     slug: 'education',     color: '#4527A0', order: 7 },
+  { _id: 's8',  _type: 'section', name: 'Science',       hindiName: 'विज्ञान',    slug: 'science',       color: '#00695C', order: 8 },
+  { _id: 's9',  _type: 'section', name: 'Lifestyle',     hindiName: 'जीवनशैली',  slug: 'lifestyle',     color: '#AD1457', order: 9 },
+  { _id: 's10', _type: 'section', name: 'Opinion',       hindiName: 'विचार',      slug: 'opinion',       color: '#4E342E', order: 10 },
+  { _id: 's11', _type: 'section', name: 'Videos',        hindiName: 'वीडियो',     slug: 'videos',        color: '#C62828', order: 11 },
+  { _id: 's12', _type: 'section', name: 'City',          hindiName: 'शहर',        slug: 'city',          color: '#37474F', order: 12 },
+  { _id: 's13', _type: 'section', name: 'Patna',         hindiName: 'पटना',       slug: 'patna',         color: '#FF6F00', order: 13 },
+  { _id: 's14', _type: 'section', name: 'Lucknow',       hindiName: 'लखनऊ',       slug: 'lucknow',       color: '#00796B', order: 14 },
+  { _id: 's15', _type: 'section', name: 'Jaipur',        hindiName: 'जयपुर',      slug: 'jaipur',        color: '#C62828', order: 15 },
 ];
 
 // ─── Authors ─────────────────────────────────────────────────────
@@ -110,7 +113,7 @@ function makeArticle(
   section: Section,
   author: Author,
   topicsList: Topic[],
-  opts: Partial<{ isFeatured: boolean; isBreaking: boolean; hoursAgo: number; readingTime: number }> = {}
+  opts: Partial<{ isFeatured: boolean; isBreaking: boolean; hoursAgo: number; readingTime: number; subSection: SubSection }> = {}
 ): Article {
   const hoursAgo = opts.hoursAgo ?? Math.floor(Math.random() * 48);
   const publishedAt = new Date(Date.now() - hoursAgo * 3600000).toISOString();
@@ -128,6 +131,7 @@ function makeArticle(
     },
     author,
     section,
+    subSection: opts.subSection,
     topics: topicsList,
     publishedAt,
     isFeatured: opts.isFeatured ?? false,
@@ -326,7 +330,7 @@ function makeHindiArticle(
   author: Author,
   topicsList: Topic[],
   slug: string,
-  opts: Partial<{ isFeatured: boolean; isBreaking: boolean; hoursAgo: number; readingTime: number; hindiCategory: string }> = {}
+  opts: Partial<{ isFeatured: boolean; isBreaking: boolean; hoursAgo: number; readingTime: number; hindiCategory: string; subSection: SubSection }> = {}
 ): Article {
   const hoursAgo = opts.hoursAgo ?? Math.floor(Math.random() * 48);
   const publishedAt = new Date(Date.now() - hoursAgo * 3600000).toISOString();
@@ -345,6 +349,7 @@ function makeHindiArticle(
     },
     author,
     section,
+    subSection: opts.subSection,
     topics: topicsList,
     publishedAt,
     isFeatured: opts.isFeatured ?? false,
@@ -441,6 +446,167 @@ export const hindiArticles: Article[] = [
   ),
 ];
 
+// ─── SubSections ─────────────────────────────────────────────────
+
+// India section subsections
+const ssIndiaPolitics:    SubSection = { _id: 'ss-india-1', _type: 'subSection', name: 'Politics',       hindiName: 'राजनीति',    slug: 'politics',       section: sections[0],  order: 1 };
+const ssIndiaCrime:       SubSection = { _id: 'ss-india-2', _type: 'subSection', name: 'Crime & Justice', hindiName: 'अपराध',      slug: 'crime-justice',  section: sections[0],  order: 2 };
+const ssIndiaHealth:      SubSection = { _id: 'ss-india-3', _type: 'subSection', name: 'Health',          hindiName: 'स्वास्थ्य', slug: 'health',         section: sections[0],  order: 3 };
+
+// Patna section subsections
+const ssPatnaCrime:       SubSection = { _id: 'ss-patna-1', _type: 'subSection', name: 'Crime',      hindiName: 'अपराध',        slug: 'crime',      section: sections[12], order: 1 };
+const ssPatnaPolitics:    SubSection = { _id: 'ss-patna-2', _type: 'subSection', name: 'Politics',   hindiName: 'राजनीति',      slug: 'politics',   section: sections[12], order: 2 };
+const ssPatnaHealthcare:  SubSection = { _id: 'ss-patna-3', _type: 'subSection', name: 'Healthcare', hindiName: 'स्वास्थ्य',   slug: 'healthcare', section: sections[12], order: 3 };
+
+// Lucknow section subsections
+const ssLucknowCrime:     SubSection = { _id: 'ss-lucknow-1', _type: 'subSection', name: 'Crime',    hindiName: 'अपराध',      slug: 'crime',    section: sections[13], order: 1 };
+const ssLucknowPolitics:  SubSection = { _id: 'ss-lucknow-2', _type: 'subSection', name: 'Politics', hindiName: 'राजनीति',    slug: 'politics', section: sections[13], order: 2 };
+const ssLucknowHealth:    SubSection = { _id: 'ss-lucknow-3', _type: 'subSection', name: 'Health',   hindiName: 'स्वास्थ्य', slug: 'health',   section: sections[13], order: 3 };
+
+// Jaipur section subsections
+const ssJaipurCrime:      SubSection = { _id: 'ss-jaipur-1', _type: 'subSection', name: 'Crime',    hindiName: 'अपराध',   slug: 'crime',    section: sections[14], order: 1 };
+const ssJaipurPolitics:   SubSection = { _id: 'ss-jaipur-2', _type: 'subSection', name: 'Politics', hindiName: 'राजनीति', slug: 'politics', section: sections[14], order: 2 };
+
+export const subSections: SubSection[] = [
+  ssIndiaPolitics, ssIndiaCrime, ssIndiaHealth,
+  ssPatnaCrime, ssPatnaPolitics, ssPatnaHealthcare,
+  ssLucknowCrime, ssLucknowPolitics, ssLucknowHealth,
+  ssJaipurCrime, ssJaipurPolitics,
+];
+
+// ─── City Articles (English) ─────────────────────────────────────
+
+articles.push(
+  // ── PATNA ──
+  makeArticle('city-patna-1',
+    'Patna Gang War: Police Crack Down on Organised Crime Networks in City Centre',
+    'Bihar Police launches Operation Shield, arresting 12 gang members linked to extortion rackets operating across Patna\'s Kankarbagh and Rajendra Nagar.',
+    sections[12], authors[0], [topics[6]],
+    { isBreaking: true, hoursAgo: 1, readingTime: 5, subSection: ssPatnaCrime }
+  ),
+  makeArticle('city-patna-2',
+    'Nitish Kumar Announces ₹800 Crore Urban Development Fund for Patna Smart City Project',
+    'The Bihar Chief Minister unveils a new investment package to upgrade drainage, roads, and public transport in the state capital.',
+    sections[12], authors[0], [topics[6]],
+    { isFeatured: true, hoursAgo: 3, readingTime: 4, subSection: ssPatnaPolitics }
+  ),
+  makeArticle('city-patna-3',
+    'PMCH Gets 500-Bed Super Specialty Block; Bihar\'s Largest Hospital Expansion Begins',
+    'Patna Medical College and Hospital breaks ground on a new super specialty wing covering oncology, cardiology, and neurosciences.',
+    sections[12], authors[0], [],
+    { hoursAgo: 5, readingTime: 4, subSection: ssPatnaHealthcare }
+  ),
+  makeArticle('city-patna-4',
+    'Two Arrested for ATM Robbery Near Boring Road; Stolen Cash Recovered',
+    'Patna Police recover ₹4.2 lakh in cash and apprehend the suspects within six hours using CCTV footage and mobile tracking.',
+    sections[12], authors[0], [],
+    { hoursAgo: 8, readingTime: 3, subSection: ssPatnaCrime }
+  ),
+  makeArticle('city-patna-5',
+    'Bihar Assembly Session: Opposition Stages Walkout Over Teachers\' Pay Dispute',
+    'The Grand Alliance MLAs demand immediate release of pending salaries for over 94,000 contractual teachers across the state.',
+    sections[12], authors[0], [topics[6]],
+    { hoursAgo: 6, readingTime: 4, subSection: ssPatnaPolitics }
+  ),
+  makeArticle('city-patna-6',
+    'Dengue Cases Spike in Patna; District Administration Issues Health Advisory',
+    'Over 340 dengue cases reported in the past fortnight as stagnant water in construction sites becomes a breeding ground.',
+    sections[12], authors[0], [],
+    { isBreaking: true, hoursAgo: 2, readingTime: 3, subSection: ssPatnaHealthcare }
+  ),
+
+  // ── LUCKNOW ──
+  makeArticle('city-lucknow-1',
+    'Lucknow Murder Case: Youth Killed Over Land Dispute in Gomti Nagar',
+    'A 28-year-old man was stabbed to death near Gomti Nagar Extension; police have detained three suspects.',
+    sections[13], authors[0], [],
+    { isBreaking: true, hoursAgo: 2, readingTime: 3, subSection: ssLucknowCrime }
+  ),
+  makeArticle('city-lucknow-2',
+    'CM Yogi Reviews Lucknow Metro Phase 2 Progress; Deadline Set for 2027',
+    'The Uttar Pradesh government targets completion of the 11-km northern extension connecting Sitapur Road to the airport.',
+    sections[13], authors[0], [topics[6]],
+    { isFeatured: true, hoursAgo: 4, readingTime: 4, subSection: ssLucknowPolitics }
+  ),
+  makeArticle('city-lucknow-3',
+    'King George\'s Medical University Launches Free Cancer Screening Camp for 10,000 Residents',
+    'KGMU\'s oncology department sets up mobile screening units in 20 low-income neighbourhoods across Lucknow.',
+    sections[13], authors[0], [],
+    { hoursAgo: 7, readingTime: 3, subSection: ssLucknowHealth }
+  ),
+
+  // ── JAIPUR ──
+  makeArticle('city-jaipur-1',
+    'Jaipur Heritage Walk Robbed: Tourist Couple Attacked Near Hawa Mahal',
+    'Two foreign tourists were mugged near Hawa Mahal; Rajasthan Police have filed an FIR and launched a search operation.',
+    sections[14], authors[0], [],
+    { isBreaking: true, hoursAgo: 3, readingTime: 3, subSection: ssJaipurCrime }
+  ),
+  makeArticle('city-jaipur-2',
+    'Rajasthan Cabinet Approves ₹1,200 Crore Jaipur Ring Road Extension',
+    'The new 42-km stretch will ease traffic congestion and connect industrial zones in Sitapura and Mahindra SEZ.',
+    sections[14], authors[0], [topics[6]],
+    { hoursAgo: 5, readingTime: 4, subSection: ssJaipurPolitics }
+  ),
+);
+
+// ─── City Hindi Articles ─────────────────────────────────────────
+
+hindiArticles.push(
+  // ── PATNA (Hindi) ──
+  makeHindiArticle('hi-patna-1',
+    'पटना में गैंगवार: पुलिस ने कंकड़बाग में 12 अपराधियों को दबोचा',
+    'बिहार पुलिस ने ऑपरेशन शील्ड के तहत पटना के कंकड़बाग और राजेंद्र नगर में सक्रिय वसूली गिरोह का भंडाफोड़ किया।',
+    sections[12], authors[0], [topics[6]],
+    'patna-gangwar-police-kankarbagh-12-arrested',
+    { isBreaking: true, hoursAgo: 1, readingTime: 4, subSection: ssPatnaCrime }
+  ),
+  makeHindiArticle('hi-patna-2',
+    'नीतीश कुमार ने पटना स्मार्ट सिटी के लिए ₹800 करोड़ का ऐलान किया',
+    'मुख्यमंत्री ने राज्य की राजधानी में सड़क, नाली और सार्वजनिक परिवहन के उन्नयन के लिए नई निवेश योजना घोषित की।',
+    sections[12], authors[0], [topics[6]],
+    'nitish-kumar-patna-smart-city-800-crore',
+    { isFeatured: true, hoursAgo: 3, readingTime: 4, subSection: ssPatnaPolitics }
+  ),
+  makeHindiArticle('hi-patna-3',
+    'PMCH में 500 बेड का सुपर स्पेशलिटी ब्लॉक, बिहार के सबसे बड़े अस्पताल का विस्तार',
+    'पटना मेडिकल कॉलेज में कैंसर, हृदय और न्यूरोसाइंस विभागों के लिए नई इमारत का निर्माण शुरू।',
+    sections[12], authors[0], [],
+    'pmch-patna-500-bed-super-specialty-block',
+    { hoursAgo: 5, readingTime: 3, subSection: ssPatnaHealthcare }
+  ),
+  makeHindiArticle('hi-patna-4',
+    'पटना में डेंगू का कहर: जिला प्रशासन ने जारी किया स्वास्थ्य अलर्ट',
+    'पिछले पखवाड़े में 340 से अधिक डेंगू के मामले सामने आए, निर्माण स्थलों पर जमा पानी बना मच्छरों का अड्डा।',
+    sections[12], authors[0], [],
+    'patna-dengue-cases-health-alert-district',
+    { isBreaking: true, hoursAgo: 2, readingTime: 3, subSection: ssPatnaHealthcare }
+  ),
+  makeHindiArticle('hi-patna-5',
+    'बिहार विधानसभा: शिक्षकों के वेतन विवाद पर विपक्ष का वॉकआउट',
+    'ग्रैंड अलायंस विधायकों ने राज्यभर के 94,000 संविदा शिक्षकों का बकाया वेतन तत्काल जारी करने की मांग की।',
+    sections[12], authors[0], [topics[6]],
+    'bihar-assembly-teachers-salary-opposition-walkout',
+    { hoursAgo: 6, readingTime: 4, subSection: ssPatnaPolitics }
+  ),
+
+  // ── LUCKNOW (Hindi) ──
+  makeHindiArticle('hi-lucknow-1',
+    'लखनऊ: गोमतीनगर में जमीन विवाद में युवक की हत्या, तीन हिरासत में',
+    'गोमतीनगर एक्सटेंशन के पास 28 वर्षीय युवक की चाकू मारकर हत्या, पुलिस ने तीन संदिग्धों को हिरासत में लिया।',
+    sections[13], authors[0], [],
+    'lucknow-gomtinagar-youth-murder-land-dispute',
+    { isBreaking: true, hoursAgo: 2, readingTime: 3, subSection: ssLucknowCrime }
+  ),
+  makeHindiArticle('hi-lucknow-2',
+    'सीएम योगी ने लखनऊ मेट्रो फेज 2 की समीक्षा की, 2027 की डेडलाइन तय',
+    'उत्तर प्रदेश सरकार ने सीतापुर रोड से हवाईअड्डे तक 11 किमी के उत्तरी विस्तार को 2027 तक पूरा करने का लक्ष्य रखा।',
+    sections[13], authors[0], [topics[6]],
+    'cm-yogi-lucknow-metro-phase-2-2027-deadline',
+    { isFeatured: true, hoursAgo: 4, readingTime: 4, subSection: ssLucknowPolitics }
+  ),
+);
+
 // ─── Videos ──────────────────────────────────────────────────────
 
 export const videos: Video[] = [
@@ -514,6 +680,12 @@ export function getMockImageUrl(articleId: string, width: number = 800, height: 
 
 export function getArticlesBySection(sectionSlug: string): Article[] {
   return articles.filter(a => a.section.slug === sectionSlug);
+}
+
+// ─── Get subSections by section ──────────────────────────────────
+
+export function getSubSectionsBySection(sectionSlug: string): SubSection[] {
+  return subSections.filter(ss => ss.section.slug === sectionSlug);
 }
 
 // ─── Get trending topics ─────────────────────────────────────────

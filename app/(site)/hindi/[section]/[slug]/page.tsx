@@ -2,31 +2,42 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { getHindiArticles, getHindiArticleBySlug, getTrendingTopics } from '@/lib/content';
+import {
+  getHindiArticleBySlug,
+  getHindiArticlesBySection,
+  getHindiArticles,
+  getSubSectionBySlug,
+  getSubSectionsBySection,
+  getSectionBreakingNews,
+  getTrendingTopics,
+} from '@/lib/content';
 import { getArticleImageUrl, getOpenGraphImageUrl } from '@/lib/image';
 import { getAbsoluteUrl } from '@/lib/site';
-import StoryCard from '@/app/components/cards/StoryCard';
-import AdSlot from '@/app/components/modules/AdSlot';
-import ShareBar from '@/app/components/ui/ShareBar';
-import Badge from '@/app/components/ui/Badge';
-import TrendingRail from '@/app/components/modules/TrendingRail';
 import Breadcrumbs from '@/app/components/layout/Breadcrumbs';
+import HindiSubNav from '@/app/components/layout/HindiSubNav';
+import SectionSubNav from '@/app/components/layout/SectionSubNav';
+import StoryCard from '@/app/components/cards/StoryCard';
+import HeadlineItem from '@/app/components/cards/HeadlineItem';
+import Badge from '@/app/components/ui/Badge';
+import ShareBar from '@/app/components/ui/ShareBar';
+import AdSlot from '@/app/components/modules/AdSlot';
+import TrendingRail from '@/app/components/modules/TrendingRail';
 import { format } from 'date-fns';
 import { FiCalendar, FiClock, FiUser } from 'react-icons/fi';
 
-interface HindiArticlePageProps {
-  params: Promise<{ slug: string }>;
+interface HindiSlugPageProps {
+  params: Promise<{ section: string; slug: string }>;
 }
 
 export async function generateStaticParams() {
   const articles = await getHindiArticles();
-  return articles.map((a) => ({ slug: a.slug }));
+  return articles.map((a) => ({ section: a.section.slug, slug: a.slug }));
 }
 
-export async function generateMetadata({ params }: HindiArticlePageProps): Promise<Metadata> {
-  const { slug } = await params;
+export async function generateMetadata({ params }: HindiSlugPageProps): Promise<Metadata> {
+  const { section: sectionSlug, slug } = await params;
   const article = await getHindiArticleBySlug(slug);
-  if (!article) return {};
+  if (!article || article.section.slug !== sectionSlug) return {};
 
   const imageUrl = getOpenGraphImageUrl(article, 1200, 630);
   return {
@@ -43,19 +54,126 @@ export async function generateMetadata({ params }: HindiArticlePageProps): Promi
   };
 }
 
-export default async function HindiArticlePage({ params }: HindiArticlePageProps) {
-  const { slug } = await params;
-  const [article, allHindiArticles, trendingTopics] = await Promise.all([
-    getHindiArticleBySlug(slug),
+export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
+  const { section: sectionSlug, slug } = await params;
+
+  const article = await getHindiArticleBySlug(slug);
+
+  // Try subsection if no article matches
+  if (!article || article.section.slug !== sectionSlug) {
+    const [subSection, subSections, sectionBreakingNews, trendingTopics] = await Promise.all([
+      getSubSectionBySlug(sectionSlug, slug),
+      getSubSectionsBySection(sectionSlug),
+      getSectionBreakingNews(sectionSlug),
+      getTrendingTopics(),
+    ]);
+
+    if (!subSection) notFound();
+
+    const articles = await getHindiArticlesBySection(sectionSlug, slug);
+    const leadArticle = articles[0];
+    const gridArticles = articles.slice(1, 7);
+    const listArticles = articles.slice(7);
+
+    return (
+      <div className="min-h-screen -mt-4 lg:-mt-10">
+        <div className="bg-[var(--color-brand-crimson)] text-white">
+          <div className="container-news py-4">
+            <div className="flex items-center gap-3">
+              <div className="w-1 h-10 bg-white rounded-full opacity-60" />
+              <div>
+                <p className="text-sm text-white/80">{subSection.section.name}</p>
+                <h1 className="text-2xl lg:text-3xl font-black tracking-tight">{subSection.name}</h1>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <HindiSubNav activeSection={sectionSlug} />
+
+        {sectionBreakingNews.length > 0 && (
+          <div className="bg-[var(--color-breaking)] text-white">
+            <div className="container-news py-2">
+              <div className="flex items-center gap-3 overflow-x-auto scrollbar-hide">
+                <span className="shrink-0 text-xs font-black uppercase tracking-wider bg-white text-[var(--color-breaking)] px-2 py-0.5 rounded">
+                  ब्रेकिंग
+                </span>
+                <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide">
+                  {sectionBreakingNews.map((a) => (
+                    <a
+                      key={a._id}
+                      href={`/hindi/${sectionSlug}/${a.slug}`}
+                      className="shrink-0 text-sm font-medium hover:underline whitespace-nowrap"
+                    >
+                      {a.title}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <SectionSubNav subSections={subSections} activeSlug={slug} sectionSlug={sectionSlug} isHindi />
+
+        <div className="container-news mt-4">
+          <Breadcrumbs items={[
+            { label: 'हिंदी', href: '/hindi' },
+            { label: subSection.section.name, href: `/hindi/${sectionSlug}` },
+            { label: subSection.name, href: `/hindi/${sectionSlug}/${slug}` },
+          ]} />
+        </div>
+
+        <div className="container-news mt-2">
+          <TrendingRail topics={trendingTopics} />
+        </div>
+
+        <div className="container-news mt-6">
+          <div className="homepage-grid">
+            <div className="min-w-0 space-y-6">
+              {articles.length === 0 ? (
+                <div className="py-16 text-center text-[var(--color-text-tertiary)]">
+                  <p className="text-lg">इस श्रेणी में कोई समाचार उपलब्ध नहीं है।</p>
+                </div>
+              ) : (
+                <>
+                  {leadArticle && (
+                    <StoryCard article={leadArticle} variant="featured" showExcerpt imageAspect="aspect-[16/9]" priority />
+                  )}
+                  <div className="section-grid">
+                    {gridArticles.map((a) => <StoryCard key={a._id} article={a} />)}
+                  </div>
+                  {listArticles.length > 0 && (
+                    <div>
+                      <h2 className="text-lg font-bold text-[var(--color-text-primary)] mb-3">
+                        और खबरें — {subSection.name}
+                      </h2>
+                      <div className="bg-[var(--color-surface-alt)] rounded-lg p-4">
+                        {listArticles.map((a) => <HeadlineItem key={a._id} article={a} />)}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+            <aside className="hidden lg:block space-y-6" aria-label="Hindi subsection sidebar">
+              <AdSlot slotId="hindi-subsection-sidebar" width={300} height={250} />
+            </aside>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Article page
+  const imageUrl = getArticleImageUrl(article, 1200, 675);
+  const articleUrl = getAbsoluteUrl(`/hindi/${sectionSlug}/${slug}`);
+  const formattedDate = format(new Date(article.publishedAt), 'dd MMMM yyyy, h:mm a');
+
+  const [allHindiArticles, trendingTopics] = await Promise.all([
     getHindiArticles(6),
     getTrendingTopics(),
   ]);
-
-  if (!article) notFound();
-
-  const imageUrl = getArticleImageUrl(article, 1200, 675);
-  const articleUrl = getAbsoluteUrl(`/hindi/${slug}`);
-  const formattedDate = format(new Date(article.publishedAt), 'dd MMMM yyyy, h:mm a');
   const relatedArticles = allHindiArticles.filter((a) => a._id !== article._id).slice(0, 4);
 
   return (
@@ -63,8 +181,8 @@ export default async function HindiArticlePage({ params }: HindiArticlePageProps
       <div className="container-news">
         <Breadcrumbs items={[
           { label: 'हिंदी', href: '/hindi' },
-          { label: article.section.name, href: `/hindi?section=${article.section.slug}` },
-          { label: article.title, href: `/hindi/${slug}` },
+          { label: article.section.name, href: `/hindi/${sectionSlug}` },
+          { label: article.title, href: `/hindi/${sectionSlug}/${slug}` },
         ]} />
       </div>
 
@@ -78,6 +196,14 @@ export default async function HindiArticlePage({ params }: HindiArticlePageProps
             <header className="mb-6">
               <div className="flex items-center gap-2 mb-3">
                 <Badge label={article.section.name} color={article.section.color} variant="filled" />
+                {article.subSection && (
+                  <Link
+                    href={`/hindi/${sectionSlug}/${article.subSection.slug}`}
+                    className="text-xs font-semibold text-[var(--color-text-tertiary)] hover:text-[var(--color-brand-crimson)] transition-colors"
+                  >
+                    {article.subSection.name}
+                  </Link>
+                )}
                 {article.isBreaking && (
                   <Badge label="ब्रेकिंग" color="var(--color-breaking)" variant="filled" pulse />
                 )}
@@ -154,9 +280,7 @@ export default async function HindiArticlePage({ params }: HindiArticlePageProps
 
             {relatedArticles.length > 0 && (
               <section className="mt-8 pt-6 border-t border-[var(--color-border)]">
-                <h2 className="text-xl font-bold text-[var(--color-text-primary)] mb-4">
-                  और पढ़ें
-                </h2>
+                <h2 className="text-xl font-bold text-[var(--color-text-primary)] mb-4">और पढ़ें</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {relatedArticles.map((a) => (
                     <StoryCard key={a._id} article={a} variant="compact" />
@@ -169,18 +293,15 @@ export default async function HindiArticlePage({ params }: HindiArticlePageProps
           <aside className="hidden lg:block space-y-6" aria-label="Hindi article sidebar">
             <div className="sticky top-32 space-y-6">
               <AdSlot slotId="hindi-article-sidebar-top" width={300} height={250} />
-
               <div className="bg-white rounded-lg border border-[var(--color-border)] overflow-hidden">
                 <div className="px-4 py-3 bg-[var(--color-brand-crimson)]">
-                  <h3 className="text-sm font-bold text-white tracking-wider uppercase">
-                    और हिंदी खबरें
-                  </h3>
+                  <h3 className="text-sm font-bold text-white tracking-wider uppercase">और हिंदी खबरें</h3>
                 </div>
                 <div className="px-4">
                   {relatedArticles.map((a) => (
                     <div key={a._id} className="py-3 border-b border-[var(--color-border)] last:border-b-0">
                       <Link
-                        href={`/hindi/${a.slug}`}
+                        href={`/hindi/${a.section.slug}/${a.slug}`}
                         className="text-sm font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-brand-crimson)] transition-colors line-clamp-2"
                       >
                         {a.title}
@@ -189,7 +310,6 @@ export default async function HindiArticlePage({ params }: HindiArticlePageProps
                   ))}
                 </div>
               </div>
-
               <AdSlot slotId="hindi-article-sidebar-bottom" width={300} height={600} />
             </div>
           </aside>

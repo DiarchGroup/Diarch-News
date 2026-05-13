@@ -3,21 +3,33 @@
 import Link from 'next/link';
 import { hindiSections } from '@/lib/mock-data';
 
+const catToSectionSlug: Record<string, string> = {
+  rashtriya: 'india',
+  videsh: 'world',
+  vyapaar: 'business',
+  taknik: 'technology',
+  manoranjan: 'entertainment',
+  khel: 'sports',
+  rajya: 'city',
+};
+
 interface HindiSubNavProps {
-  activeCategory: string;
+  activeSection?: string;
 }
 
-export default function HindiSubNav({ activeCategory }: HindiSubNavProps) {
+export default function HindiSubNav({ activeSection }: HindiSubNavProps) {
   return (
     <div className="bg-white border-b border-[var(--color-border)]">
       <div className="container-news">
         <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide py-2 -mx-4 px-4 sm:mx-0 sm:px-0">
           {hindiSections.map((section) => {
-            const isActive = activeCategory === section.slug;
+            const sectionSlug = catToSectionSlug[section.slug] ?? section.slug;
+            const href = section.slug === 'all' ? '/hindi' : `/hindi/${sectionSlug}`;
+            const isActive = section.slug === 'all' ? !activeSection : activeSection === sectionSlug;
             return (
               <Link
                 key={section.slug}
-                href={section.slug === 'all' ? '/hindi' : `/hindi?cat=${section.slug}`}
+                href={href}
                 className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-semibold transition-colors whitespace-nowrap ${
                   isActive
                     ? 'bg-[var(--color-brand-crimson)] text-white'

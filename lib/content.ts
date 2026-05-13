@@ -5,6 +5,7 @@ import {
   hindiArticles as mockHindiArticles,
   getArticlesBySection as getMockArticlesBySection,
   getRelatedArticles as getMockRelatedArticles,
+  getSubSectionsBySection as getMockSubSectionsBySection,
   getTrendingTopics as getMockTrendingTopics,
   sections as mockSections,
   topics as mockTopics,
@@ -21,6 +22,7 @@ const sectionProjection = `{
   _id,
   _type,
   name,
+  hindiName,
   "slug": slug.current,
   description,
   color,
@@ -68,6 +70,12 @@ const articleProjection = `{
   "heroImage": heroImage${imageProjection},
   "author": author->${authorProjection},
   "section": section->${sectionProjection},
+  "subSection": subSection->{
+    _id, _type, name, hindiName,
+    "slug": slug.current,
+    "section": section->${sectionProjection},
+    order
+  },
   "topics": topics[]->${topicProjection},
   "edition": edition->{
     _id,
@@ -140,7 +148,7 @@ const latestHeadlinesQuery = groq`*[_type == "article" && language != "hi"] | or
 const videoBySlugQuery = groq`*[_type == "video" && slug.current == $slug][0] ${videoProjection}`;
 const allVideosQuery = groq`*[_type == "video"] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${videoProjection}`;
 const subSectionBySlugQuery = groq`*[_type == "subSection" && slug.current == $slug && section->slug.current == $sectionSlug][0] {
-  _id, _type, name, "slug": slug.current, "section": section->${sectionProjection}, order
+  _id, _type, name, hindiName, "slug": slug.current, "section": section->${sectionProjection}, order
 }`;
 
 async function sanityFetch<T>(query: string, params: Record<string, unknown> = {}): Promise<T | null> {
@@ -384,4 +392,73 @@ export async function getHindiArticleBySlug(slug: string): Promise<Article | nul
     if (normalized) return normalized;
   }
   return mockHindiArticles.find((a) => a.slug === slug) ?? null;
+}
+
+export async function getSubSectionsBySection(sectionSlug: string): Promise<SubSection[]> {
+  if (hasSanityConfig) {
+    const result = await sanityFetch<SubSection[]>(
+      groq`*[_type == "subSection" && section->slug.current == $sectionSlug] | order(order asc) {
+        _id, _type, name, hindiName, "slug": slug.current, "section": section->${sectionProjection}, order
+      }`,
+      { sectionSlug }
+    );
+    if (result?.length) return result;
+  }
+  return getMockSubSectionsBySection(sectionSlug);
+}
+
+export async function getHindiArticlesBySection(
+  sectionSlug: string,
+  subSectionSlug?: string,
+  limit = 24
+): Promise<Article[]> {
+  const subFilter = subSectionSlug
+    ? ` && subSection->slug.current == "${subSectionSlug}"`
+    : '';
+  if (hasSanityConfig) {
+    const articles = await sanityFetch<SanityArticle[]>(
+      groq`*[_type == "article" && language == "hi" && section->slug.current == $sectionSlug${subFilter}]
+           | order(publishedAt desc) [0...$limit] ${articleProjection}`,
+      { sectionSlug, limit }
+    );
+    const normalized = normalizeArticles(articles);
+    if (hasArticles(normalized)) return normalized;
+  }
+  let result = mockHindiArticles.filter((a) => a.section?.slug === sectionSlug);
+  if (subSectionSlug) {
+    result = result.filter((a) => a.subSection?.slug === subSectionSlug);
+  }
+  return result.slice(0, limit);
+}
+
+export async function getArticlesBySubSection(
+  sectionSlug: string,
+  subSectionSlug: string,
+  limit = 24
+): Promise<Article[]> {
+  if (hasSanityConfig) {
+    const articles = await sanityFetch<SanityArticle[]>(
+      groq`*[_type == "article" && section->slug.current == $sectionSlug && subSection->slug.current == $subSectionSlug]
+           | order(publishedAt desc) [0...$limit] ${articleProjection}`,
+      { sectionSlug, subSectionSlug, limit }
+    );
+    const normalized = normalizeArticles(articles);
+    if (hasArticles(normalized)) return normalized;
+  }
+  return mockArticles
+    .filter((a) => a.section?.slug === sectionSlug && a.subSection?.slug === subSectionSlug)
+    .slice(0, limit);
+}
+
+export async function getSectionBreakingNews(sectionSlug: string): Promise<Article[]> {
+  if (hasSanityConfig) {
+    const articles = await sanityFetch<SanityArticle[]>(
+      groq`*[_type == "article" && isBreaking == true && section->slug.current == $sectionSlug]
+           | order(publishedAt desc) [0...5] ${articleProjection}`,
+      { sectionSlug }
+    );
+    const normalized = normalizeArticles(articles);
+    if (hasArticles(normalized)) return normalized;
+  }
+  return [];
 }

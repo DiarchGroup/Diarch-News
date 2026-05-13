@@ -12,24 +12,14 @@ interface MegaMenuProps {
   isHindi?: boolean;
 }
 
-const groupToHindiCat: Record<string, string> = {
-  India: 'rashtriya',
-  World: 'videsh',
-  Business: 'vyapaar',
-  Tech: 'taknik',
-  Entertainment: 'manoranjan',
-  Sports: 'khel',
-  Lifestyle: 'rashtriya',
-};
-
-const groupHindiNames: Record<string, string> = {
-  India: 'भारत',
-  World: 'विश्व',
-  Business: 'व्यापार',
-  Tech: 'तकनीक',
-  Entertainment: 'मनोरंजन',
-  Sports: 'खेल',
-  Lifestyle: 'जीवनशैली',
+const navGroupsHindiSlugs: Record<string, { section: string; hindiTitle: string; subLinks: string[]; hindiLinks: string[] }> = {
+  India:         { section: 'india',         hindiTitle: 'भारत',        subLinks: ['politics', 'crime-justice', 'education', 'health', 'infrastructure', 'elections-2026'], hindiLinks: ['राजनीति', 'अपराध', 'शिक्षा', 'स्वास्थ्य', 'बुनियादी ढांचा', 'चुनाव 2026'] },
+  World:         { section: 'world',         hindiTitle: 'विश्व',       subLinks: ['africa', 'americas', 'asia', 'europe', 'middle-east', 'united-kingdom'],               hindiLinks: ['अफ्रीका', 'अमेरिका', 'एशिया', 'यूरोप', 'मध्य पूर्व', 'यूके'] },
+  Business:      { section: 'business',      hindiTitle: 'व्यापार',     subLinks: ['markets', 'tech', 'media', 'calculators', 'startups'],                                 hindiLinks: ['बाज़ार', 'टेक', 'मीडिया', 'कैलकुलेटर', 'स्टार्टअप'] },
+  Tech:          { section: 'technology',    hindiTitle: 'तकनीक',       subLinks: ['gadgets', 'ai-innovation', 'cybersecurity', 'startups', 'reviews'],                    hindiLinks: ['गैजेट्स', 'AI और इनोवेशन', 'साइबर सुरक्षा', 'स्टार्टअप', 'समीक्षाएं'] },
+  Entertainment: { section: 'entertainment', hindiTitle: 'मनोरंजन',    subLinks: ['bollywood', 'hollywood', 'music', 'reviews', 'television'],                            hindiLinks: ['बॉलीवुड', 'हॉलीवुड', 'संगीत', 'समीक्षाएं', 'टेलीविजन'] },
+  Sports:        { section: 'sports',        hindiTitle: 'खेल',         subLinks: ['cricket', 'football', 'tennis', 'olympics', 'esports'],                                hindiLinks: ['क्रिकेट', 'फुटबॉल', 'टेनिस', 'ओलंपिक', 'ई-स्पोर्ट्स'] },
+  Lifestyle:     { section: 'lifestyle',     hindiTitle: 'जीवनशैली',   subLinks: ['travel', 'fitness', 'food', 'fashion', 'relationships'],                               hindiLinks: ['यात्रा', 'फिटनेस', 'खाना', 'फैशन', 'रिश्ते'] },
 };
 
 export default function MegaMenu({ isOpen, onClose, triggerRef, isHindi = false }: MegaMenuProps) {
@@ -115,13 +105,13 @@ export default function MegaMenu({ isOpen, onClose, triggerRef, isHindi = false 
         {/* Top Edition Row */}
         <div className="pb-4 mb-5 border-b border-[var(--color-border)]">
           <div className="flex items-center gap-3 mb-2">
-            <span className="text-[11px] font-bold text-[var(--color-text-tertiary)] uppercase tracking-wider shrink-0">Edition</span>
+            <span className="text-[11px] font-bold text-[var(--color-text-tertiary)] uppercase tracking-wider shrink-0">{isHindi ? 'संस्करण' : 'Edition'}</span>
           </div>
           <div className="flex flex-wrap gap-x-5 gap-y-1.5">
             {editions.map((edition) => (
               <Link
                 key={edition._id}
-                href={`/edition/${edition.slug}`}
+                href={isHindi ? `/hindi/${edition.slug}` : `/edition/${edition.slug}`}
                 className="text-[13px] text-[var(--color-text-primary)] hover:text-[var(--color-brand-crimson)] hover:underline transition-colors"
                 onClick={onClose}
               >
@@ -134,13 +124,11 @@ export default function MegaMenu({ isOpen, onClose, triggerRef, isHindi = false 
         {/* Multi-column Navigation */}
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-6">
           {navGroups.map((group, i) => {
-            const hindiCat = groupToHindiCat[group.title] ?? 'all';
-            const groupHref = isHindi
-              ? `/hindi?cat=${hindiCat}`
+            const hindiSlugs = navGroupsHindiSlugs[group.title];
+            const groupHref = isHindi && hindiSlugs
+              ? `/hindi/${hindiSlugs.section}`
               : `/${group.title.toLowerCase()}`;
-            const groupLabel = isHindi
-              ? (groupHindiNames[group.title] ?? group.title)
-              : group.title;
+            const groupLabel = isHindi && hindiSlugs ? hindiSlugs.hindiTitle : group.title;
             return (
               <div key={i} className="flex flex-col gap-3">
                 <Link
@@ -154,15 +142,15 @@ export default function MegaMenu({ isOpen, onClose, triggerRef, isHindi = false 
                   {group.links.map((link, j) => (
                     <li key={j}>
                       <Link
-                        href={isHindi
-                          ? `/hindi?cat=${hindiCat}`
+                        href={isHindi && hindiSlugs
+                          ? `/hindi/${hindiSlugs.section}/${hindiSlugs.subLinks[j] ?? link.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
                           : `/${group.title.toLowerCase()}/${link.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
                         }
                         className="text-[13px] text-[var(--color-text-secondary)] hover:text-[var(--color-brand-crimson)] hover:underline transition-colors"
                         onClick={onClose}
                         role="menuitem"
                       >
-                        {link}
+                        {isHindi && hindiSlugs ? (hindiSlugs.hindiLinks[j] ?? link) : link}
                       </Link>
                     </li>
                   ))}

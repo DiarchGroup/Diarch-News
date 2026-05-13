@@ -12,7 +12,7 @@ interface HeadlineItemProps {
 
 function articleHref(article: Article): string {
   return article.language === 'hi'
-    ? `/hindi/${article.slug}`
+    ? `/hindi/${article.section.slug}/${article.slug}`
     : `/${article.section.slug}/${article.slug}`;
 }
 

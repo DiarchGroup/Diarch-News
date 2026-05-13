@@ -7,9 +7,14 @@ export const sectionType = defineType({
   fields: [
     defineField({
       name: 'name',
-      title: 'Name',
+      title: 'Name (English)',
       type: 'string',
       validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'hindiName',
+      title: 'Name (Hindi)',
+      type: 'string',
     }),
     defineField({
       name: 'slug',

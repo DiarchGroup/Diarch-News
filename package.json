@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "jest",
     "seed": "ts-node --project tsconfig.seed.json scripts/seed-sanity.ts",
-    "unseed": "ts-node --project tsconfig.seed.json scripts/unseed-sanity.ts"
+    "unseed": "ts-node --project tsconfig.seed.json scripts/unseed-sanity.ts",
+    "patch:hindi": "ts-node --project tsconfig.seed.json scripts/patch-hindi-names.ts"
   },
   "dependencies": {
     "@mux/mux-player-react": "^3.12.0",

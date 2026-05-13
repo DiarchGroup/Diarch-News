@@ -21,6 +21,7 @@ export interface Article {
   isFeatured: boolean;
   isBreaking?: boolean;
   readingTime?: number;
+  subSection?: SubSection;
   hindiCategory?: string;
   seoTitle?: string;
   seoDescription?: string;
@@ -32,6 +33,7 @@ export interface Section {
   _id: string;
   _type: 'section';
   name: string;
+  hindiName?: string;
   slug: string;
   description?: string;
   color: string;
@@ -79,6 +81,7 @@ export interface SubSection {
   _id: string;
   _type: 'subSection';
   name: string;
+  hindiName?: string;
   slug: string;
   section: Section;
   order?: number;

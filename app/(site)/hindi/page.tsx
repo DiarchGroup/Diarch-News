@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { getHindiArticles, getTrendingTopics } from '@/lib/content';
 import StoryCard from '@/app/components/cards/StoryCard';
 import HeadlineItem from '@/app/components/cards/HeadlineItem';
+import HindiSubNav from '@/app/components/layout/HindiSubNav';
 import AdSlot from '@/app/components/modules/AdSlot';
 import TrendingRail from '@/app/components/modules/TrendingRail';
 
@@ -14,16 +15,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function HindiHomePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ cat?: string }>;
-}) {
-  const params = await searchParams;
-  const category = params.cat || 'all';
-
+export default async function HindiHomePage() {
   const [articles, trendingTopics] = await Promise.all([
-    getHindiArticles(24, category),
+    getHindiArticles(24),
     getTrendingTopics(),
   ]);
 
@@ -46,6 +40,8 @@ export default async function HindiHomePage({
           </div>
         </div>
       </div>
+
+      <HindiSubNav />
 
       <div className="container-news mt-4">
         <TrendingRail topics={trendingTopics} />

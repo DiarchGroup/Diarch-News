@@ -1,9 +1,10 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getAllSections, getArticlesBySection, getSectionBySlug, getTrendingTopics } from '@/lib/content';
+import { getAllSections, getArticlesBySection, getSectionBySlug, getSubSectionsBySection, getSectionBreakingNews, getTrendingTopics } from '@/lib/content';
 import StoryCard from '@/app/components/cards/StoryCard';
 import HeadlineItem from '@/app/components/cards/HeadlineItem';
 import Breadcrumbs from '@/app/components/layout/Breadcrumbs';
+import SectionSubNav from '@/app/components/layout/SectionSubNav';
 import AdSlot from '@/app/components/modules/AdSlot';
 import TrendingRail from '@/app/components/modules/TrendingRail';
 
@@ -35,11 +36,13 @@ export async function generateMetadata({ params }: SectionPageProps): Promise<Me
 
 export default async function SectionPage({ params }: SectionPageProps) {
   const { section: sectionSlug } = await params;
-  const [section, sectionArticles, trendingTopics, sections] = await Promise.all([
+  const [section, sectionArticles, trendingTopics, sections, subSections, sectionBreakingNews] = await Promise.all([
     getSectionBySlug(sectionSlug),
     getArticlesBySection(sectionSlug),
     getTrendingTopics(),
     getAllSections(),
+    getSubSectionsBySection(sectionSlug),
+    getSectionBreakingNews(sectionSlug),
   ]);
 
   if (!section) {
@@ -78,6 +81,35 @@ export default async function SectionPage({ params }: SectionPageProps) {
           </div>
         </div>
       </div>
+
+      {/* Section Breaking News */}
+      {sectionBreakingNews.length > 0 && (
+        <div className="bg-[var(--color-breaking)] text-white">
+          <div className="container-news py-2">
+            <div className="flex items-center gap-3 overflow-x-auto scrollbar-hide">
+              <span className="shrink-0 text-xs font-black uppercase tracking-wider bg-white text-[var(--color-breaking)] px-2 py-0.5 rounded">
+                Breaking
+              </span>
+              <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide">
+                {sectionBreakingNews.map((a) => (
+                  <a
+                    key={a._id}
+                    href={`/${sectionSlug}/${a.slug}`}
+                    className="shrink-0 text-sm font-medium hover:underline whitespace-nowrap"
+                  >
+                    {a.title}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* SubSection Filter Nav */}
+      {subSections.length > 0 && (
+        <SectionSubNav subSections={subSections} sectionSlug={sectionSlug} />
+      )}
 
       {/* Trending */}
       <div className="container-news">
