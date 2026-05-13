@@ -22,6 +22,7 @@ import Badge from '@/app/components/ui/Badge';
 import ShareBar from '@/app/components/ui/ShareBar';
 import AdSlot from '@/app/components/modules/AdSlot';
 import TrendingRail from '@/app/components/modules/TrendingRail';
+import { PortableText } from '@portabletext/react';
 import { format } from 'date-fns';
 import { FiCalendar, FiClock, FiUser } from 'react-icons/fi';
 
@@ -170,6 +171,8 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
   const articleUrl = getAbsoluteUrl(`/hindi/${sectionSlug}/${slug}`);
   const formattedDate = format(new Date(article.publishedAt), 'dd MMMM yyyy, h:mm a');
 
+  const bodyBlocks = Array.isArray(article.body) && article.body.length > 0 ? article.body : null;
+
   const [allHindiArticles, trendingTopics] = await Promise.all([
     getHindiArticles(6),
     getTrendingTopics(),
@@ -258,7 +261,11 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
             </figure>
 
             <div className="article-body max-w-prose">
-              <p>{article.excerpt}</p>
+              {bodyBlocks ? (
+                <PortableText value={bodyBlocks} />
+              ) : (
+                <p>{article.excerpt}</p>
+              )}
             </div>
 
             {article.topics.length > 0 && (
