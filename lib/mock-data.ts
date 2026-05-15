@@ -77,7 +77,7 @@ export const topics: Topic[] = [
 // ─── Editions ────────────────────────────────────────────────────
 
 export const editions: Edition[] = [
-  { _id: 'e1',  _type: 'edition', city: 'Delhi/NCR',   slug: 'delhi',        isDefault: true },
+  { _id: 'e1',  _type: 'edition', city: 'Delhi/NCR',   slug: 'delhi',        isDefault: false },
   { _id: 'e2',  _type: 'edition', city: 'Mumbai',       slug: 'mumbai',       isDefault: false },
   { _id: 'e3',  _type: 'edition', city: 'Kolkata',      slug: 'kolkata',      isDefault: false },
   { _id: 'e4',  _type: 'edition', city: 'Chennai',      slug: 'chennai',      isDefault: false },
@@ -85,7 +85,7 @@ export const editions: Edition[] = [
   { _id: 'e6',  _type: 'edition', city: 'Hyderabad',    slug: 'hyderabad',    isDefault: false },
   { _id: 'e7',  _type: 'edition', city: 'Ahmedabad',    slug: 'ahmedabad',    isDefault: false },
   { _id: 'e8',  _type: 'edition', city: 'Pune',         slug: 'pune',         isDefault: false },
-  { _id: 'e9',  _type: 'edition', city: 'Patna',        slug: 'patna',        isDefault: false },
+  { _id: 'e9',  _type: 'edition', city: 'Patna',        slug: 'patna',        isDefault: true },
   { _id: 'e10', _type: 'edition', city: 'Lucknow',      slug: 'lucknow',      isDefault: false },
   { _id: 'e11', _type: 'edition', city: 'Jaipur',       slug: 'jaipur',       isDefault: false },
   { _id: 'e12', _type: 'edition', city: 'Chandigarh',   slug: 'chandigarh',   isDefault: false },
