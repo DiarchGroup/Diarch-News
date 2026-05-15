@@ -5,13 +5,15 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { FiSearch, FiMenu, FiX, FiChevronDown, FiClock } from 'react-icons/fi';
-import { sections, editions } from '@/lib/mock-data';
+import type { Section } from '@/types/content';
+import { sections as mockSections, editions } from '@/lib/mock-data';
 import MegaMenu from './MegaMenu';
 import EditionSelector from './EditionSelector';
 import SearchOverlay from '../ui/SearchOverlay';
 
 interface HeaderProps {
   breakingNews?: string[];
+  sections?: Section[];
 }
 
 const navGroups = [
@@ -25,7 +27,7 @@ const navGroups = [
 ];
 
 
-export default function Header({ breakingNews = [] }: HeaderProps) {
+export default function Header({ breakingNews = [], sections = mockSections }: HeaderProps) {
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);

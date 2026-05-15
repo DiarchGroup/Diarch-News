@@ -7,7 +7,8 @@ import { Article, Section, SubSection, Topic, Author, Video, Edition, PromoCard 
 
 export const sections: Section[] = [
   { _id: 's1',  _type: 'section', name: 'India',         hindiName: 'भारत',       slug: 'india',         color: '#E3120B', order: 1 },
-  { _id: 's2',  _type: 'section', name: 'World',         hindiName: 'विश्व',      slug: 'world',         color: '#1565C0', order: 2 },
+  { _id: 's16', _type: 'section', name: 'Bihar',         hindiName: 'बिहार',      slug: 'bihar',         color: '#FF6F00', order: 2 },
+  { _id: 's2',  _type: 'section', name: 'World',         hindiName: 'विश्व',      slug: 'world',         color: '#1565C0', order: 3 },
   { _id: 's3',  _type: 'section', name: 'Business',      hindiName: 'व्यापार',    slug: 'business',      color: '#2E7D32', order: 3 },
   { _id: 's4',  _type: 'section', name: 'Technology',    hindiName: 'तकनीक',      slug: 'technology',    color: '#6A1B9A', order: 4 },
   { _id: 's5',  _type: 'section', name: 'Entertainment', hindiName: 'मनोरंजन',   slug: 'entertainment', color: '#E65100', order: 5 },

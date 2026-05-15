@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Header from '@/app/components/layout/Header';
 import Footer from '@/app/components/layout/Footer';
 import BackToTop from '@/app/components/ui/BackToTop';
-import { getBreakingNewsHeadlines } from '@/lib/content';
+import { getBreakingNewsHeadlines, getAllSections } from '@/lib/content';
 import { getSiteUrl } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -124,13 +124,16 @@ export default async function SiteLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const breakingNews = await getBreakingNewsHeadlines();
+  const [breakingNews, sections] = await Promise.all([
+    getBreakingNewsHeadlines(),
+    getAllSections(),
+  ]);
 
   return (
     <div className="min-h-full flex flex-col">
       <OrganizationJsonLd />
       <WebSiteJsonLd />
-      <Header breakingNews={breakingNews} />
+      <Header breakingNews={breakingNews} sections={sections} />
       <main className="flex-1 pt-4 lg:pt-10 pb-6 lg:pb-8" id="main-content">
         {children}
       </main>
