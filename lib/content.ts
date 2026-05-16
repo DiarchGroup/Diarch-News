@@ -158,7 +158,7 @@ async function sanityFetch<T>(query: string, params: Record<string, unknown> = {
 
   try {
     return await sanityClient.fetch<T>(query, params, {
-      next: { revalidate: 60 },
+      next: { revalidate: 3600 },
     });
   } catch (error) {
     console.warn('Sanity fetch failed, falling back to mock data.', error);
