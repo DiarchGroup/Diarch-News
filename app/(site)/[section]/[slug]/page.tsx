@@ -23,7 +23,7 @@ import StoryCard from '@/app/components/cards/StoryCard';
 import HeadlineItem from '@/app/components/cards/HeadlineItem';
 import AdSlot from '@/app/components/modules/AdSlot';
 import TrendingRail from '@/app/components/modules/TrendingRail';
-import { format } from 'date-fns';
+import { formatIST } from '@/lib/date';
 import { FiClock, FiUser, FiCalendar } from 'react-icons/fi';
 
 interface ArticlePageProps {
@@ -166,7 +166,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
   const relatedArticles = await getRelatedArticles(article, 4);
   const imageUrl = getArticleImageUrl(article, 1200, 675);
-  const formattedDate = format(new Date(article.publishedAt), 'MMMM d, yyyy, h:mm a');
+  const formattedDate = formatIST(article.publishedAt, 'MMMM d, yyyy, h:mm a');
   const articleUrl = getAbsoluteUrl(`/${sectionSlug}/${slug}`);
 
   const bodyBlocks = Array.isArray(article.body) && article.body.length > 0 ? article.body : null;
