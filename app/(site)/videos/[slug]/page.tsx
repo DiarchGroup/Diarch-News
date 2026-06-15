@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { FiPlay, FiCalendar, FiArrowLeft } from 'react-icons/fi';
-import { format } from 'date-fns';
+import { formatIST } from '@/lib/date';
 import MuxPlayer from '@mux/mux-player-react';
 import { getVideoBySlug, getAllVideos } from '@/lib/content';
 import VideoCard from '@/app/components/cards/VideoCard';
@@ -119,7 +119,7 @@ export default async function VideoPage({ params }: VideoPageProps) {
               </span>
               <span className="flex items-center gap-1.5">
                 <FiCalendar className="w-3.5 h-3.5" />
-                {format(new Date(video.publishedAt), 'd MMM yyyy')}
+                {formatIST(video.publishedAt, 'd MMM yyyy')}
               </span>
             </div>
             {video.description && (
