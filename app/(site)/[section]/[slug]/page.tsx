@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { PortableText } from '@portabletext/react';
+import { portableTextComponents } from '@/app/components/article/portableTextComponents';
 import {
   getArticleBySlug,
   getArticlesBySection,
@@ -294,7 +295,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               {/* Article Body */}
               <div className="article-body max-w-prose">
                 {bodyBlocks ? (
-                  <PortableText value={bodyBlocks} />
+                  <PortableText value={bodyBlocks} components={portableTextComponents} />
                 ) : (
                   fallbackParagraphs.map((paragraph, index) => (
                     <p key={index}>{paragraph}</p>
