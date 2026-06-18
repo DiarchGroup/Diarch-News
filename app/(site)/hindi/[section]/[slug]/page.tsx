@@ -23,6 +23,7 @@ import ShareBar from '@/app/components/ui/ShareBar';
 import AdSlot from '@/app/components/modules/AdSlot';
 import TrendingRail from '@/app/components/modules/TrendingRail';
 import { PortableText } from '@portabletext/react';
+import { portableTextComponents } from '@/app/components/article/portableTextComponents';
 import { formatIST } from '@/lib/date';
 import { FiCalendar, FiClock, FiUser } from 'react-icons/fi';
 
@@ -262,7 +263,7 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
 
             <div className="article-body max-w-prose">
               {bodyBlocks ? (
-                <PortableText value={bodyBlocks} />
+                <PortableText value={bodyBlocks} components={portableTextComponents} />
               ) : (
                 <p>{article.excerpt}</p>
               )}
