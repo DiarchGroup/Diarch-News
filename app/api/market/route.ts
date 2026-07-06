@@ -65,6 +65,11 @@ async function fetchUsdInr(): Promise<{ price: number; change: number; changePer
   }
 }
 
+// Indian 24K retail gold trades above international spot due to
+// import duty (~6%) + GST (3%) + local premium. Tune against a local
+// retail rate (e.g. GoodReturns / Google) if it drifts.
+const INDIA_GOLD_PREMIUM = 1.18;
+
 async function fetchGoldIndia(): Promise<{ price: number; change: number; changePercent: number } | null> {
   try {
     // MCX Gold futures on Yahoo
@@ -75,11 +80,11 @@ async function fetchGoldIndia(): Promise<{ price: number; change: number; change
     // 1 troy oz = 31.1035g → 10g factor = 10 / 31.1035
     const usdInr = await fetchYahooQuote('USDINR=X');
     const exchangeRate = usdInr?.price ?? 95.72;
-    const pricePerGram = (result.price / 31.1035) * exchangeRate;
+    const pricePerGram = (result.price / 31.1035) * exchangeRate * INDIA_GOLD_PREMIUM;
     const pricePer10g = Math.round(pricePerGram * 10);
 
     const prevPrice = (result.price - result.change);
-    const prevPer10g = Math.round(((prevPrice / 31.1035) * exchangeRate) * 10);
+    const prevPer10g = Math.round(((prevPrice / 31.1035) * exchangeRate * INDIA_GOLD_PREMIUM) * 10);
     const change = pricePer10g - prevPer10g;
     const changePercent = prevPer10g ? (change / prevPer10g) * 100 : 0;
 
