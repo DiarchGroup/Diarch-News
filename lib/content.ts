@@ -1,7 +1,8 @@
 import groq from 'groq';
-import type { Article, Section, SubSection, Topic, Video } from '@/types/content';
+import type { Article, Edition, Section, SubSection, Topic, Video } from '@/types/content';
 import {
   articles as mockArticles,
+  editions as mockEditions,
   hindiArticles as mockHindiArticles,
   getArticlesBySection as getMockArticlesBySection,
   getRelatedArticles as getMockRelatedArticles,
@@ -117,7 +118,17 @@ const videoProjection = `{
   description
 }`;
 
+const editionProjection = `{
+  _id,
+  _type,
+  city,
+  "slug": slug.current,
+  isDefault
+}`;
+
 const sectionsQuery = groq`*[_type == "section"] | order(order asc, name asc) ${sectionProjection}`;
+const editionsQuery = groq`*[_type == "edition"] | order(order asc, city asc) ${editionProjection}`;
+const editionBySlugQuery = groq`*[_type == "edition" && slug.current == $slug][0] ${editionProjection}`;
 const topicsQuery = groq`*[_type == "topic"] | order(name asc) ${topicProjection}`;
 const trendingTopicsQuery = groq`*[_type == "topic" && isTrending == true] | order(name asc) ${topicProjection}`;
 const homepageArticlesQuery = groq`*[_type == "article" && language != "hi"] | order(coalesce(publishedAt, _createdAt) desc)[0...24] ${articleProjection}`;
@@ -202,6 +213,20 @@ function hasSections(value: Section[] | null): value is Section[] {
 
 function hasVideos(value: Video[] | null): value is Video[] {
   return Array.isArray(value) && value.length > 0;
+}
+
+function hasEditions(value: Edition[] | null): value is Edition[] {
+  return Array.isArray(value) && value.length > 0;
+}
+
+export async function getAllEditions() {
+  const editions = await sanityFetch<Edition[]>(editionsQuery);
+  return hasEditions(editions) ? editions : mockEditions;
+}
+
+export async function getEditionBySlug(slug: string) {
+  const edition = await sanityFetch<Edition>(editionBySlugQuery, { slug });
+  return edition ?? mockEditions.find((item) => item.slug === slug) ?? null;
 }
 
 export async function getHomepageData() {

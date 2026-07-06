@@ -17,7 +17,7 @@ export default function HeroCard({ article }: HeroCardProps) {
     <article className="relative group">
       <Link
         href={`/${article.section.slug}/${article.slug}`}
-        className="block relative rounded-xl overflow-hidden aspect-[16/9] lg:aspect-[2/1]"
+        className="block relative rounded-xl overflow-hidden aspect-[16/9] lg:aspect-[2/1] transition-all duration-500 transform group-hover:-translate-y-1.5 group-hover:scale-[1.003] shadow-[var(--shadow-card)] group-hover:shadow-[var(--shadow-card-hover)] border border-[var(--color-border)] dark:border-white/5"
       >
         {/* Background Image */}
         <Image

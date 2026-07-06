@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { Video } from '@/types/content';
@@ -17,10 +19,17 @@ function formatDuration(seconds: number): string {
 export default function VideoCard({ video }: VideoCardProps) {
   const imageUrl = getVideoImageUrl(video, 480, 270);
 
+  const handlePlay = (e: React.MouseEvent) => {
+    // Intercept standard click routing for inline lightbox overlay
+    e.preventDefault();
+    window.dispatchEvent(new CustomEvent('play-video', { detail: { video } }));
+  };
+
   return (
     <article className="group shrink-0 w-64 sm:w-72">
       <Link
         href={`/videos/${video.slug}`}
+        onClick={handlePlay}
         className="block"
       >
         <div className="card-image rounded-lg overflow-hidden aspect-video relative">

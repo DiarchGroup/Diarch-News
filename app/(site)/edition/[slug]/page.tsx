@@ -1,7 +1,6 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { editions } from '@/lib/mock-data';
-import { getArticlesBySection, getTrendingTopics, getAllSections } from '@/lib/content';
+import { getArticlesBySection, getTrendingTopics, getAllEditions, getEditionBySlug } from '@/lib/content';
 import StoryCard from '@/app/components/cards/StoryCard';
 import HeadlineItem from '@/app/components/cards/HeadlineItem';
 import Breadcrumbs from '@/app/components/layout/Breadcrumbs';
@@ -13,12 +12,13 @@ interface EditionPageProps {
 }
 
 export async function generateStaticParams() {
+  const editions = await getAllEditions();
   return editions.map((e) => ({ slug: e.slug }));
 }
 
 export async function generateMetadata({ params }: EditionPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const edition = editions.find((e) => e.slug === slug);
+  const edition = await getEditionBySlug(slug);
   if (!edition) return {};
 
   return {
@@ -29,15 +29,14 @@ export async function generateMetadata({ params }: EditionPageProps): Promise<Me
 
 export default async function EditionPage({ params }: EditionPageProps) {
   const { slug } = await params;
-  const edition = editions.find((e) => e.slug === slug);
-
-  if (!edition) notFound();
-
-  const [articles, trendingTopics, sections] = await Promise.all([
+  const [edition, articles, trendingTopics, editions] = await Promise.all([
+    getEditionBySlug(slug),
     getArticlesBySection('india'),
     getTrendingTopics(),
-    getAllSections(),
+    getAllEditions(),
   ]);
+
+  if (!edition) notFound();
 
   const leadArticle = articles[0];
   const gridArticles = articles.slice(1, 7);

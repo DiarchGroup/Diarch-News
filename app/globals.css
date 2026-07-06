@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Tell Tailwind dark: utilities to use the .dark class (set by our ThemeProvider)
+   instead of the default prefers-color-scheme media query */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ═══════════════════════════════════════════════════════════════════
    DIARCH NEWS — Design Token System
    Colors derived from the brand logo: Gold, Crimson, Navy, Silver
@@ -501,3 +505,155 @@ body {
   margin-top: 0.5rem;
   text-align: center;
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   PREMIUM DIARCH NEWS SYSTEM EXTENSIONS
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Dark Mode Design Tokens ─────────────────────────────────────── */
+.dark {
+  --color-surface: #0B0F19;
+  --color-surface-alt: #121824;
+  --color-surface-raised: #1A2235;
+  --color-surface-dark: #070A10;
+
+  --color-text-primary: #F9FAFB;
+  --color-text-secondary: #E5E7EB;
+  --color-text-tertiary: #9CA3AF;
+  --color-text-inverse: #0B0F19;
+
+  --color-border: #1F2937;
+  --color-border-strong: #374151;
+
+  --color-brand-crimson: #C82D42;
+  --color-brand-crimson-dark: #A11E30;
+  --color-brand-crimson-light: #F05A70;
+  --color-brand-gold: #DCC26E;
+  --color-brand-silver: #7F8C8D;
+
+  --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.5);
+  --shadow-card-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.7), 0 4px 6px -2px rgba(0, 0, 0, 0.7);
+}
+
+/* ── Global Transitions and Scroll ──────────────────────────────── */
+html, body {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* ── Global Dark Mode Utilities ──────────────────────────────────── */
+.dark body {
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+/* Map hardcoded light bg classes to semantic tokens in dark mode */
+.dark .bg-white {
+  background-color: var(--color-surface-raised) !important;
+}
+
+.dark .bg-white\/90 {
+  background-color: rgba(26, 34, 53, 0.9) !important;
+}
+
+.dark .text-black {
+  color: var(--color-text-primary) !important;
+}
+
+.dark .border-gray-200, 
+.dark .border-gray-100 {
+  border-color: var(--color-border) !important;
+}
+
+.dark .text-gray-500 {
+  color: var(--color-text-tertiary) !important;
+}
+
+.dark .text-gray-900 {
+  color: var(--color-text-primary) !important;
+}
+
+.dark .bg-gray-50 {
+  background-color: var(--color-surface-alt) !important;
+}
+
+/* ── Interactive Premium Enhancements ────────────────────────────── */
+
+/* Blinking Live Indicator */
+.badge-live-pulse {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background-color: var(--color-breaking);
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(227, 18, 11, 0.7);
+  animation: live-indicator-pulse 1.8s infinite;
+}
+
+@keyframes live-indicator-pulse {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(227, 18, 11, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px rgba(227, 18, 11, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(227, 18, 11, 0);
+  }
+}
+
+/* Card Hover Micro-Interactions */
+.card {
+  transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.3s ease !important;
+}
+
+.card:hover {
+  transform: translateY(-4px) scale(1.008) !important;
+  box-shadow: var(--shadow-card-hover) !important;
+  border-color: var(--color-brand-crimson) !important;
+}
+
+.card-image img {
+  transition: transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+}
+
+.card:hover .card-image img,
+.group:hover .card-image img {
+  transform: scale(1.04) !important;
+}
+
+/* Lightbox Modal Animation */
+@keyframes modal-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-scale-in {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: modal-fade-in 0.25s ease-out forwards;
+}
+
+.animate-scale-in {
+  animation: modal-scale-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Market Indices Ticker Marquee */
+@keyframes market-scroller {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.market-ticker-animate {
+  animation: market-scroller 45s linear infinite;
+}
+
+.market-ticker-animate:hover {
+  animation-play-state: paused;
+}
+

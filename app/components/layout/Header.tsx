@@ -4,16 +4,20 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { FiSearch, FiMenu, FiX, FiChevronDown, FiClock } from 'react-icons/fi';
-import type { Section } from '@/types/content';
-import { sections as mockSections, editions } from '@/lib/mock-data';
+import { FiSearch, FiMenu, FiX, FiChevronDown, FiClock, FiSun, FiMoon } from 'react-icons/fi';
+import type { Section, Edition } from '@/types/content';
+import { sections as mockSections, editions as mockEditions } from '@/lib/mock-data';
 import MegaMenu from './MegaMenu';
 import EditionSelector from './EditionSelector';
 import SearchOverlay from '../ui/SearchOverlay';
+import { useTheme } from '../ui/ThemeContext';
+import MarketTicker from '../ui/MarketTicker';
+import WeatherWidget from '../ui/WeatherWidget';
 
 interface HeaderProps {
   breakingNews?: string[];
   sections?: Section[];
+  editions?: Edition[];
 }
 
 const navGroups = [
@@ -27,7 +31,8 @@ const navGroups = [
 ];
 
 
-export default function Header({ breakingNews = [], sections = mockSections }: HeaderProps) {
+export default function Header({ breakingNews = [], sections = mockSections, editions = mockEditions }: HeaderProps) {
+  const { theme, toggleTheme } = useTheme();
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -84,19 +89,27 @@ export default function Header({ breakingNews = [], sections = mockSections }: H
         {/* ── Top Bar: Date, Edition, Social ─────────────────────── */}
         <div className="bg-[var(--color-surface-dark)] text-white">
           <div className="container-news flex items-center justify-between h-8 text-xs">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 shrink-0">
               <span className="flex items-center gap-1 text-[var(--color-brand-silver)]">
                 <FiClock className="w-3 h-3" />
                 {currentTime}
               </span>
             </div>
-            <div className="flex items-center gap-4">
+            
+            {/* Stock Market Index Scrolling Ticker */}
+            <MarketTicker />
+            
+            <div className="flex items-center gap-4 shrink-0">
               <Link
                 href={isHindi ? '/' : '/hindi'}
                 className="lg:hidden text-[10px] font-bold tracking-wide text-white bg-[var(--color-brand-crimson)] px-2 py-0.5 rounded hover:bg-[var(--color-brand-crimson-dark)] transition-colors"
               >
                 {isHindi ? 'ENG' : 'हिंदी'}
               </Link>
+              
+              {/* Dynamic weather component mapped to edition */}
+              <WeatherWidget />
+              
               <EditionSelector editions={editions} />
               <span className="hidden sm:inline text-[var(--color-brand-silver)] hover:text-white cursor-pointer transition-colors">
                 E-Paper
@@ -106,7 +119,11 @@ export default function Header({ breakingNews = [], sections = mockSections }: H
         </div>
 
         {/* ── Main Header: Logo, Nav, Search ─────────────────────── */}
-        <div className="bg-white border-b border-[var(--color-border)]">
+        <div className={`transition-all duration-300 ${
+          scrolled 
+            ? 'bg-white/80 dark:bg-[#0B0F19]/80 backdrop-blur-md border-b border-black/5 dark:border-white/5 shadow-sm' 
+            : 'bg-white dark:bg-[var(--color-surface-raised)] border-b border-[var(--color-border)]'
+        }`}>
           <div className="container-news flex items-center justify-between h-14 lg:h-16">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="Diarch News Home">
@@ -161,6 +178,19 @@ export default function Header({ breakingNews = [], sections = mockSections }: H
 
             {/* Right actions */}
             <div className="flex items-center gap-2">
+              {/* Theme Toggle Button */}
+              <button
+                onClick={toggleTheme}
+                className="p-2 rounded-full hover:bg-[var(--color-surface-alt)] text-[var(--color-text-primary)] transition-all"
+                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              >
+                {theme === 'dark' ? (
+                  <FiSun className="w-5 h-5 text-amber-400 rotate-0 transition-transform duration-500 hover:rotate-45" />
+                ) : (
+                  <FiMoon className="w-5 h-5 text-[var(--color-brand-navy)] transition-transform duration-500 hover:-rotate-12" />
+                )}
+              </button>
+
               <button
                 onClick={() => setSearchOpen(true)}
                 className="p-2 rounded-full hover:bg-[var(--color-surface-alt)] transition-colors"
@@ -206,13 +236,6 @@ export default function Header({ breakingNews = [], sections = mockSections }: H
           </div>
         </div>
 
-        {/* ── Mega Menu Dropdown ──────────────────────────────────── */}
-        <MegaMenu
-          isOpen={megaMenuOpen}
-          onClose={() => setMegaMenuOpen(false)}
-          triggerRef={moreButtonRef}
-          isHindi={isHindi}
-        />
 
         {/* ── Mobile Menu ─────────────────────────────────────────── */}
         {mobileMenuOpen && (
@@ -309,6 +332,15 @@ export default function Header({ breakingNews = [], sections = mockSections }: H
           </div>
         )}
       </header>
+
+      {/* Mega Menu Dropdown */}
+      <MegaMenu
+        isOpen={megaMenuOpen}
+        onClose={() => setMegaMenuOpen(false)}
+        triggerRef={moreButtonRef}
+        headerRef={headerRef}
+        isHindi={isHindi}
+      />
 
       {/* Search Overlay */}
       <SearchOverlay isOpen={searchOpen} onClose={() => setSearchOpen(false)} />

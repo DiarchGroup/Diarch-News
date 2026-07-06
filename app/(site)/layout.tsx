@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Header from '@/app/components/layout/Header';
 import Footer from '@/app/components/layout/Footer';
 import BackToTop from '@/app/components/ui/BackToTop';
-import { getBreakingNewsHeadlines, getAllSections } from '@/lib/content';
+import VideoLightbox from '@/app/components/ui/VideoLightbox';
+import { getBreakingNewsHeadlines, getAllSections, getAllEditions } from '@/lib/content';
 import { getSiteUrl } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -124,21 +125,23 @@ export default async function SiteLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [breakingNews, sections] = await Promise.all([
+  const [breakingNews, sections, editions] = await Promise.all([
     getBreakingNewsHeadlines(),
     getAllSections(),
+    getAllEditions(),
   ]);
 
   return (
-    <div className="min-h-full flex flex-col">
+    <div className="min-h-full flex flex-col bg-[var(--color-surface)] text-[var(--color-text-primary)]">
       <OrganizationJsonLd />
       <WebSiteJsonLd />
-      <Header breakingNews={breakingNews} sections={sections} />
-      <main className="flex-1 pt-4 lg:pt-10 pb-6 lg:pb-8" id="main-content">
+      <Header breakingNews={breakingNews} sections={sections} editions={editions} />
+      <main className="flex-1 pt-4 lg:pt-10 pb-6 lg:pb-8 animate-fade-in" id="main-content">
         {children}
       </main>
       <Footer />
       <BackToTop />
+      <VideoLightbox />
     </div>
   );
 }

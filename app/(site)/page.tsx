@@ -7,6 +7,7 @@ import SectionModule from '@/app/components/modules/SectionModule';
 import VideoRail from '@/app/components/modules/VideoRail';
 import AdSlot from '@/app/components/modules/AdSlot';
 import { getHomepageData } from '@/lib/content';
+import OpinionPoll from '@/app/components/ui/OpinionPoll';
 
 export default async function HomePage() {
   const { articles, sections, trendingTopics, videos } = await getHomepageData();
@@ -219,6 +220,9 @@ export default async function HomePage() {
                 ))}
               </div>
             </div>
+
+            {/* Readers Opinion Poll */}
+            <OpinionPoll />
 
             {/* Sidebar Ad */}
             <AdSlot slotId="sidebar-mid" width={300} height={250} />
