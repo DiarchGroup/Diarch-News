@@ -206,10 +206,9 @@ export default function MegaMenu({ isOpen, onClose, triggerRef, headerRef, isHin
                 const groupLabel = isHindi ? group.hindiTitle : group.title;
 
                 return (
-                  <div 
-                    key={i} 
-                    className="flex flex-col gap-3 pl-3.5 border-l-2"
-                    style={{ borderColor: group.color }}
+                  <div
+                    key={i}
+                    className="flex flex-col gap-3"
                   >
                     <Link
                       href={groupHref}
