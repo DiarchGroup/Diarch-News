@@ -20,6 +20,7 @@ import Breadcrumbs from '@/app/components/layout/Breadcrumbs';
 import SectionSubNav from '@/app/components/layout/SectionSubNav';
 import Badge from '@/app/components/ui/Badge';
 import ShareBar from '@/app/components/ui/ShareBar';
+import ViewCounter from '@/app/components/ui/ViewCounter';
 import StoryCard from '@/app/components/cards/StoryCard';
 import HeadlineItem from '@/app/components/cards/HeadlineItem';
 import AdSlot from '@/app/components/modules/AdSlot';
@@ -265,6 +266,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                             {article.readingTime} min read
                           </span>
                         )}
+                        <ViewCounter slug={article.slug} initial={article.views ?? 0} />
                       </div>
                     </div>
                   </div>

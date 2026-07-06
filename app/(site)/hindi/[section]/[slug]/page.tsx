@@ -20,6 +20,7 @@ import StoryCard from '@/app/components/cards/StoryCard';
 import HeadlineItem from '@/app/components/cards/HeadlineItem';
 import Badge from '@/app/components/ui/Badge';
 import ShareBar from '@/app/components/ui/ShareBar';
+import ViewCounter from '@/app/components/ui/ViewCounter';
 import AdSlot from '@/app/components/modules/AdSlot';
 import TrendingRail from '@/app/components/modules/TrendingRail';
 import { PortableText } from '@portabletext/react';
@@ -241,6 +242,7 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
                           {article.readingTime} मिनट
                         </span>
                       )}
+                      <ViewCounter slug={article.slug} initial={article.views ?? 0} label="व्यू" />
                     </div>
                   </div>
                 </div>

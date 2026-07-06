@@ -91,6 +91,7 @@ const articleProjection = `{
   isFeatured,
   isBreaking,
   readingTime,
+  views,
   language,
   hindiCategory,
   seoTitle,

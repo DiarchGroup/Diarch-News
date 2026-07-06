@@ -154,6 +154,14 @@ export const articleType = defineType({
       validation: (rule) => rule.integer().min(1),
     }),
     defineField({
+      name: 'views',
+      title: 'Views',
+      type: 'number',
+      initialValue: 0,
+      readOnly: true,
+      description: 'Auto-incremented on the site. Not editable.',
+    }),
+    defineField({
       name: 'seoTitle',
       title: 'SEO title',
       type: 'string',
