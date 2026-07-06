@@ -12,7 +12,7 @@ interface BreadcrumbsProps {
 
 export default function Breadcrumbs({ items }: BreadcrumbsProps) {
   return (
-    <nav aria-label="Breadcrumb" className="py-3">
+    <nav aria-label="Breadcrumb" className="py-2">
       <ol
         className="flex items-center gap-1.5 text-xs text-[var(--color-text-tertiary)] flex-wrap"
         itemScope

@@ -136,7 +136,7 @@ export default async function SiteLayout({
       <OrganizationJsonLd />
       <WebSiteJsonLd />
       <Header breakingNews={breakingNews} sections={sections} editions={editions} />
-      <main className="flex-1 pt-4 lg:pt-10 pb-6 lg:pb-8 animate-fade-in" id="main-content">
+      <main className="flex-1 pt-3 lg:pt-5 pb-6 lg:pb-8 animate-fade-in" id="main-content">
         {children}
       </main>
       <Footer />

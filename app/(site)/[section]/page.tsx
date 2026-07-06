@@ -87,7 +87,7 @@ export default async function SectionPage({ params }: SectionPageProps) {
         <div className="bg-[var(--color-breaking)] text-white">
           <div className="container-news py-2">
             <div className="flex items-center gap-3 overflow-x-auto scrollbar-hide">
-              <span className="shrink-0 text-xs font-black uppercase tracking-wider bg-white text-[var(--color-breaking)] px-2 py-0.5 rounded">
+              <span className="shrink-0 whitespace-nowrap text-xs font-black uppercase tracking-wider bg-white text-[var(--color-breaking)] px-2 py-0.5 rounded">
                 Breaking
               </span>
               <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide">
