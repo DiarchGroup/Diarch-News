@@ -27,7 +27,7 @@ export default async function HindiHomePage() {
   const listArticles = articles.slice(10);
 
   return (
-    <div className="min-h-screen -mt-4 lg:-mt-10">
+    <div className="min-h-screen -mt-3 lg:-mt-5">
       {/* Hindi Header Banner */}
       <div className="bg-[var(--color-brand-crimson)] text-white">
         <div className="container-news py-4">
