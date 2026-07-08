@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
+    // ponytail: Sanity CDN already resizes+formats every image (urlForImage bakes
+    // w/h/fit/auto=format), so Vercel's optimizer adds nothing but quota cost — once
+    // its cap is hit it 402s and images go blank. Serve Sanity URLs directly.
+    // Upgrade path: drop unoptimized + a paid Vercel plan for edge re-encoding.
+    unoptimized: true,
     remotePatterns: [
       { protocol: 'https', hostname: 'cdn.sanity.io' },
       { protocol: 'https', hostname: 'picsum.photos' },
