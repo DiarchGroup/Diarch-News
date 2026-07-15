@@ -13,19 +13,26 @@ export default function ViewCounter({ slug, initial = 0, label = 'views' }: View
   const [views, setViews] = useState(initial);
 
   useEffect(() => {
-    // Count once per browser session per article (survives refresh).
     const key = `viewed:${slug}`;
-    if (sessionStorage.getItem(key)) return;
-    sessionStorage.setItem(key, '1');
+    const alreadyCounted = sessionStorage.getItem(key);
 
-    fetch('/api/views', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ slug }),
-    })
+    // Count once per browser session per article; other sessions just read.
+    // Mark as counted only AFTER a successful POST, so a failed request retries.
+    const req = alreadyCounted
+      ? fetch(`/api/views?slug=${encodeURIComponent(slug)}`)
+      : fetch('/api/views', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug }),
+        });
+
+    req
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (d && typeof d.views === 'number') setViews(d.views);
+        if (d && typeof d.views === 'number') {
+          setViews(d.views);
+          if (!alreadyCounted) sessionStorage.setItem(key, '1');
+        }
       })
       .catch(() => {});
   }, [slug]);

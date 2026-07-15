@@ -11,6 +11,24 @@ const client = createClient({
   useCdn: false,
 });
 
+// GET ?slug= -> current view count, no write. Lets every visitor see the live
+// total without the page being ISR-regenerated. ponytail: reuses the write client.
+export async function GET(req: Request) {
+  const slug = new URL(req.url).searchParams.get('slug');
+  if (!slug) {
+    return NextResponse.json({ error: 'slug required' }, { status: 400 });
+  }
+  try {
+    const views = await client.fetch<number | null>(
+      `*[_type == "article" && slug.current == $slug][0].views`,
+      { slug }
+    );
+    return NextResponse.json({ views: views ?? 0 });
+  } catch {
+    return NextResponse.json({ error: 'failed to read views' }, { status: 500 });
+  }
+}
+
 // POST { slug } -> increments the article's view count, returns new total.
 export async function POST(req: Request) {
   if (!token) {
