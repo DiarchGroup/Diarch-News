@@ -19,20 +19,20 @@ interface Creative {
 // ad twice. Upgrade path: move to Sanity docs when ads need scheduling/targeting.
 const CREATIVES: Record<string, Creative[]> = {
   '300x100': [
-    { src: '/ads/300x100.jpg', alt: 'Diarch Group — Vaidic Village, a mega township residential project. Call 9431006638' },
+    { src: '/ads/300x100.jpg', alt: 'Diarch Group — Vaidic Village, a mega township residential project. Call 9431006638', href: 'https://www.diarchhomes.com/' },
   ],
   '300x250': [
     { src: '/ads/300x250.jpg', alt: 'Diarch Go — free delivery grocery app. Download now', href: 'https://www.diarchgo.com' },
   ],
   '300x600': [
-    { src: '/ads/300x600.jpg', alt: 'Vaidic Village Phase 1 & 2, Naubatpur Patna — from ₹2799/sqft. Call for booking' },
+    { src: '/ads/300x600.jpg', alt: 'Vaidic Village Phase 1 & 2, Naubatpur Patna — from ₹2799/sqft. Call for booking', href: 'https://www.diarchhomes.com/' },
   ],
   '728x90': [
     { src: '/ads/728x90.jpg', alt: 'Diarch Go — एक क्लिक, और डिलीवरी क्विक! Download the app now', href: 'https://www.diarchgo.com' },
     { src: '/ads/728x90-b.jpg', alt: 'Diarch Go — hum बिहारी line नहीं lagate. Download the app now', href: 'https://www.diarchgo.com' },
   ],
   '970x90': [
-    { src: '/ads/970x90.jpg', alt: 'Diarch Group — Vaidic Village Phase 1 & 2. Call for booking 9431006638' },
+    { src: '/ads/970x90.jpg', alt: 'Diarch Group — Vaidic Village Phase 1 & 2. Call for booking 9431006638', href: 'https://www.diarchhomes.com/' },
   ],
 };
 
