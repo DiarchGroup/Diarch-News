@@ -8,6 +8,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/studio/', '/api/'],
     },
-    sitemap: getAbsoluteUrl('/sitemap.xml'),
+    sitemap: [getAbsoluteUrl('/sitemap.xml'), getAbsoluteUrl('/news-sitemap.xml')],
   };
 }

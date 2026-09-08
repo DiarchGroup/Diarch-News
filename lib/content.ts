@@ -1,4 +1,5 @@
 import groq from 'groq';
+import { unstable_rethrow } from 'next/navigation';
 import type { Article, Edition, Section, SubSection, Topic, Video } from '@/types/content';
 import {
   articles as mockArticles,
@@ -162,6 +163,12 @@ const allVideosQuery = groq`*[_type == "video"] | order(coalesce(publishedAt, _c
 const subSectionBySlugQuery = groq`*[_type == "subSection" && slug.current == $slug && section->slug.current == $sectionSlug][0] {
   _id, _type, name, hindiName, "slug": slug.current, "section": section->${sectionProjection}, order
 }`;
+const recentArticlesQuery = groq`*[_type == "article" && language != "hi" && defined(section->slug.current) && coalesce(publishedAt, _createdAt) >= $since] | order(coalesce(publishedAt, _createdAt) desc)[0...500] {
+  title,
+  "slug": slug.current,
+  "sectionSlug": section->slug.current,
+  "publishedAt": coalesce(publishedAt, _createdAt)
+}`;
 
 async function sanityFetch<T>(query: string, params: Record<string, unknown> = {}): Promise<T | null> {
   if (!hasSanityConfig || !sanityClient) {
@@ -170,9 +177,10 @@ async function sanityFetch<T>(query: string, params: Record<string, unknown> = {
 
   try {
     return await sanityClient.fetch<T>(query, params, {
-      next: { revalidate: 3600 },
+      cache: 'no-store',
     });
   } catch (error) {
+    unstable_rethrow(error);
     console.warn('Sanity fetch failed, falling back to mock data.', error);
     return null;
   }
@@ -487,4 +495,31 @@ export async function getSectionBreakingNews(sectionSlug: string): Promise<Artic
     if (hasArticles(normalized)) return normalized;
   }
   return [];
+}
+
+export type NewsSitemapArticle = {
+  title: string;
+  slug: string;
+  sectionSlug: string;
+  publishedAt: string;
+};
+
+/** Articles published within the last `hoursBack` hours, for the Google News sitemap. */
+export async function getRecentArticlesForNewsSitemap(hoursBack = 48): Promise<NewsSitemapArticle[]> {
+  const since = new Date(Date.now() - hoursBack * 60 * 60 * 1000).toISOString();
+
+  const articles = await sanityFetch<NewsSitemapArticle[]>(recentArticlesQuery, { since });
+  if (Array.isArray(articles)) {
+    return articles;
+  }
+
+  const sinceMs = Date.parse(since);
+  return mockArticles
+    .filter((a) => a.section?.slug && Date.parse(a.publishedAt) >= sinceMs)
+    .map((a) => ({
+      title: a.title,
+      slug: a.slug,
+      sectionSlug: a.section.slug,
+      publishedAt: a.publishedAt,
+    }));
 }

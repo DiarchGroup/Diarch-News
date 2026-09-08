@@ -1,5 +1,17 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
-import { slugify } from 'transliteration';
+
+/**
+ * Unicode-safe slugify: keeps letters/numbers from any script (Devanagari included)
+ * instead of transliterating-then-stripping to ASCII, which mangled Hindi titles
+ * into unreadable slugs like "ttiiemsii-ko-haaiikortt-se-bdd-aa-jhttkaa".
+ */
+function slugify(input: string) {
+  return input
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '');
+}
 
 export const articleType = defineType({
   name: 'article',
@@ -19,12 +31,7 @@ export const articleType = defineType({
       options: {
         source: 'title',
         maxLength: 120,
-        slugify: (input: string) =>
-          slugify(input, { lowercase: true, separator: '-' })
-            .replace(/[^a-z0-9-]/g, '')
-            .replace(/-+/g, '-')
-            .replace(/^-|-$/g, '')
-            .slice(0, 120),
+        slugify: (input: string) => slugify(input).slice(0, 120),
       },
       validation: (rule) => rule.required(),
     }),
