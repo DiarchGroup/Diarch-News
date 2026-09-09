@@ -170,6 +170,14 @@ const recentArticlesQuery = groq`*[_type == "article" && language != "hi" && def
   "publishedAt": coalesce(publishedAt, _createdAt)
 }`;
 
+export function decodeRouteSegment(value: string) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 async function sanityFetch<T>(query: string, params: Record<string, unknown> = {}): Promise<T | null> {
   if (!hasSanityConfig || !sanityClient) {
     return null;
@@ -363,27 +371,15 @@ export async function getVideoBySlug(slug: string) {
 }
 
 export async function getSubSectionBySlug(sectionSlug: string, subSectionSlug: string) {
+  const decodedSubSectionSlug = decodeRouteSegment(subSectionSlug);
   const subSection = await sanityFetch<SubSection>(subSectionBySlugQuery, {
-    slug: subSectionSlug,
+    slug: decodedSubSectionSlug,
     sectionSlug,
   });
   if (subSection) return subSection;
 
-  const section = mockSections.find((s) => s.slug === sectionSlug);
-  if (!section) return null;
-
-  const name = subSectionSlug
-    .split('-')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
-
-  return {
-    _id: `mock-${sectionSlug}-${subSectionSlug}`,
-    _type: 'subSection' as const,
-    name,
-    slug: subSectionSlug,
-    section,
-  };
+  return getMockSubSectionsBySection(sectionSlug)
+    .find((item) => item.slug === decodedSubSectionSlug) ?? null;
 }
 
 const FALLBACK_HEADLINES: string[] = [];
@@ -417,15 +413,16 @@ export async function getHindiArticles(limit = 24, category?: string): Promise<A
 }
 
 export async function getHindiArticleBySlug(slug: string): Promise<Article | null> {
+  const decodedSlug = decodeRouteSegment(slug);
   if (hasSanityConfig) {
     const article = await sanityFetch<SanityArticle>(
       groq`*[_type == "article" && language == "hi" && slug.current == $slug][0] ${articleProjection}`,
-      { slug }
+      { slug: decodedSlug }
     );
     const normalized = normalizeArticle(article);
     if (normalized) return normalized;
   }
-  return mockHindiArticles.find((a) => a.slug === slug) ?? null;
+  return mockHindiArticles.find((a) => a.slug === decodedSlug) ?? null;
 }
 
 export async function getSubSectionsBySection(sectionSlug: string): Promise<SubSection[]> {

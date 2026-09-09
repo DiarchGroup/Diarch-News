@@ -10,6 +10,7 @@ import {
   getSubSectionsBySection,
   getSectionBreakingNews,
   getTrendingTopics,
+  decodeRouteSegment,
 } from '@/lib/content';
 import { getArticleImageUrl, getOpenGraphImageUrl } from '@/lib/image';
 import { getAbsoluteUrl } from '@/lib/site';
@@ -38,7 +39,9 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: HindiSlugPageProps): Promise<Metadata> {
-  const { section: sectionSlug, slug } = await params;
+  const { section: rawSectionSlug, slug: rawSlug } = await params;
+  const sectionSlug = decodeRouteSegment(rawSectionSlug);
+  const slug = decodeRouteSegment(rawSlug);
   const article = await getHindiArticleBySlug(slug);
   if (!article || article.section.slug !== sectionSlug) return {};
 
@@ -58,7 +61,9 @@ export async function generateMetadata({ params }: HindiSlugPageProps): Promise<
 }
 
 export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
-  const { section: sectionSlug, slug } = await params;
+  const { section: rawSectionSlug, slug: rawSlug } = await params;
+  const sectionSlug = decodeRouteSegment(rawSectionSlug);
+  const slug = decodeRouteSegment(rawSlug);
 
   const article = await getHindiArticleBySlug(slug);
 
