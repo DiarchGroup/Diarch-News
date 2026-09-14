@@ -8,6 +8,7 @@ export interface Article {
   language?: 'en' | 'hi';
   title: string;
   slug: string;
+  legacySlugs?: string[];
   excerpt: string;
   body: PortableTextBlock[];
   heroImage: SanityImage;

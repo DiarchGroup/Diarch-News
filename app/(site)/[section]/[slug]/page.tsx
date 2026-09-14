@@ -16,6 +16,7 @@ import {
 } from '@/lib/content';
 import { getArticleImageUrl, getOpenGraphImageUrl } from '@/lib/image';
 import { getAbsoluteUrl } from '@/lib/site';
+import { encodeShortCode } from '@/lib/short-url';
 import Breadcrumbs from '@/app/components/layout/Breadcrumbs';
 import SectionSubNav from '@/app/components/layout/SectionSubNav';
 import Badge from '@/app/components/ui/Badge';
@@ -170,6 +171,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const imageUrl = getArticleImageUrl(article, 1200, 675);
   const formattedDate = formatIST(article.publishedAt, 'MMMM d, yyyy, h:mm a');
   const articleUrl = getAbsoluteUrl(`/${sectionSlug}/${slug}`);
+  const shareUrl = getAbsoluteUrl(`/s/${encodeShortCode(article._id)}`);
 
   const bodyBlocks = Array.isArray(article.body) && article.body.length > 0 ? article.body : null;
   const fallbackParagraphs = [article.excerpt];
@@ -271,7 +273,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                     </div>
                   </div>
 
-                  <ShareBar title={article.title} url={articleUrl} />
+                  <ShareBar title={article.title} url={shareUrl} />
                 </div>
               </header>
 
@@ -327,7 +329,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
               {/* Share (bottom) */}
               <div className="mt-6 py-4 border-t border-[var(--color-border)]">
-                <ShareBar title={article.title} url={articleUrl} />
+                <ShareBar title={article.title} url={shareUrl} />
               </div>
 
               {/* Related Stories */}

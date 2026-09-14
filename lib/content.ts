@@ -67,6 +67,7 @@ const articleProjection = `{
   _type,
   title,
   "slug": slug.current,
+  "legacySlugs": legacySlugs,
   excerpt,
   body,
   "heroImage": heroImage${imageProjection},
@@ -136,6 +137,7 @@ const trendingTopicsQuery = groq`*[_type == "topic" && isTrending == true] | ord
 const homepageArticlesQuery = groq`*[_type == "article" && language != "hi"] | order(coalesce(publishedAt, _createdAt) desc)[0...24] ${articleProjection}`;
 const videosQuery = groq`*[_type == "video"] | order(coalesce(publishedAt, _createdAt) desc)[0...6] ${videoProjection}`;
 const articleBySlugQuery = groq`*[_type == "article" && slug.current == $slug][0] ${articleProjection}`;
+const articleByIdQuery = groq`*[_type == "article" && _id == $id][0] ${articleProjection}`;
 const relatedArticlesQuery = groq`*[
   _type == "article" &&
   slug.current != $slug &&
@@ -295,6 +297,13 @@ export async function getArticleBySlug(slug: string) {
   return normalizeArticle(article) ?? mockArticles.find((item) => item.slug === slug) ?? null;
 }
 
+export async function getArticleById(id: string) {
+  const article = await sanityFetch<SanityArticle>(articleByIdQuery, { id });
+  return normalizeArticle(article)
+    ?? [...mockArticles, ...mockHindiArticles].find((item) => item._id === id)
+    ?? null;
+}
+
 export async function getRelatedArticles(article: Article, count = 4) {
   const relatedArticles = await sanityFetch<SanityArticle[]>(relatedArticlesQuery, {
     slug: article.slug,
@@ -416,7 +425,7 @@ export async function getHindiArticleBySlug(slug: string): Promise<Article | nul
   const decodedSlug = decodeRouteSegment(slug);
   if (hasSanityConfig) {
     const article = await sanityFetch<SanityArticle>(
-      groq`*[_type == "article" && language == "hi" && slug.current == $slug][0] ${articleProjection}`,
+      groq`*[_type == "article" && language == "hi" && (slug.current == $slug || $slug in legacySlugs)][0] ${articleProjection}`,
       { slug: decodedSlug }
     );
     const normalized = normalizeArticle(article);

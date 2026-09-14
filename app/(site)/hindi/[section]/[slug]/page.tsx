@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -14,6 +14,7 @@ import {
 } from '@/lib/content';
 import { getArticleImageUrl, getOpenGraphImageUrl } from '@/lib/image';
 import { getAbsoluteUrl } from '@/lib/site';
+import { encodeShortCode } from '@/lib/short-url';
 import Breadcrumbs from '@/app/components/layout/Breadcrumbs';
 import HindiSubNav from '@/app/components/layout/HindiSubNav';
 import SectionSubNav from '@/app/components/layout/SectionSubNav';
@@ -56,7 +57,9 @@ export async function generateMetadata({ params }: HindiSlugPageProps): Promise<
       description: article.excerpt,
       images: [{ url: imageUrl, width: 1200, height: 630, alt: article.title }],
       publishedTime: article.publishedAt,
+      url: getAbsoluteUrl(`/hindi/${sectionSlug}/${article.slug}`),
     },
+    alternates: { canonical: getAbsoluteUrl(`/hindi/${sectionSlug}/${article.slug}`) },
   };
 }
 
@@ -66,6 +69,10 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
   const slug = decodeRouteSegment(rawSlug);
 
   const article = await getHindiArticleBySlug(slug);
+
+  if (article && article.section.slug === sectionSlug && slug !== article.slug) {
+    redirect(`/hindi/${sectionSlug}/${article.slug}`);
+  }
 
   // Try subsection if no article matches
   if (!article || article.section.slug !== sectionSlug) {
@@ -175,7 +182,7 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
 
   // Article page
   const imageUrl = getArticleImageUrl(article, 1200, 675);
-  const articleUrl = getAbsoluteUrl(`/hindi/${sectionSlug}/${slug}`);
+  const shareUrl = getAbsoluteUrl(`/s/${encodeShortCode(article._id)}`);
   const formattedDate = formatIST(article.publishedAt, 'dd MMMM yyyy, h:mm a');
 
   const bodyBlocks = Array.isArray(article.body) && article.body.length > 0 ? article.body : null;
@@ -251,7 +258,7 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
                     </div>
                   </div>
                 </div>
-                <ShareBar title={article.title} url={articleUrl} />
+                <ShareBar title={article.title} url={shareUrl} />
               </div>
             </header>
 
@@ -290,7 +297,7 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
             )}
 
             <div className="mt-6 py-4 border-t border-[var(--color-border)]">
-              <ShareBar title={article.title} url={articleUrl} />
+              <ShareBar title={article.title} url={shareUrl} />
             </div>
 
             {relatedArticles.length > 0 && (

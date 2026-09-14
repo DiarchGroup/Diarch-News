@@ -11,6 +11,7 @@ dotenv.config({ path: path.resolve(__dirname, '../.env.local') });
 
 
 import { createClient } from 'next-sanity';
+import { slugifyArticleTitle } from '../lib/slug';
 
 
 const token = process.env.SANITY_WRITE_TOKEN;
@@ -27,15 +28,6 @@ const client = createClient({
   token,
   useCdn: false,
 });
-
-
-function slugify(str: string): string {
-  return str
-    .trim()
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, '-')
-    .replace(/^-+|-+$/g, '');
-}
 
 
 function makeKey(): string {
@@ -533,7 +525,7 @@ async function seed() {
       _type: 'section',
       name: s.name,
       hindiName: s.hindiName,
-      slug: { _type: 'slug', current: slugify(s.name) },
+      slug: { _type: 'slug', current: slugifyArticleTitle(s.name) },
       color: s.color,
       order: s.order,
     });
@@ -547,7 +539,7 @@ async function seed() {
       _type: 'subSection',
       name: ss.name,
       hindiName: ss.hindiName,
-      slug: { _type: 'slug', current: slugify(ss.name) },
+      slug: { _type: 'slug', current: slugifyArticleTitle(ss.name) },
       section: ref(ss.section),
       order: ss.order,
     });
@@ -560,7 +552,7 @@ async function seed() {
       _id: t.id,
       _type: 'topic',
       name: t.name,
-      slug: { _type: 'slug', current: slugify(t.name) },
+      slug: { _type: 'slug', current: slugifyArticleTitle(t.name) },
       isTrending: t.isTrending,
     });
   }
@@ -572,7 +564,7 @@ async function seed() {
       _id: a.id,
       _type: 'author',
       name: a.name,
-      slug: { _type: 'slug', current: slugify(a.name) },
+      slug: { _type: 'slug', current: slugifyArticleTitle(a.name) },
       role: a.role,
       bio: a.bio,
     });
@@ -585,7 +577,7 @@ async function seed() {
       _id: a.id,
       _type: 'article',
       title: a.title,
-      slug: { _type: 'slug', current: slugify(a.title) },
+      slug: { _type: 'slug', current: slugifyArticleTitle(a.title) },
       excerpt: a.excerpt,
       body: [textBlock(a.excerpt)],
       section: ref(a.section),
