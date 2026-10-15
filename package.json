@@ -11,7 +11,8 @@
     "seed": "ts-node --project tsconfig.seed.json scripts/seed-sanity.ts",
     "unseed": "ts-node --project tsconfig.seed.json scripts/unseed-sanity.ts",
     "patch:hindi": "ts-node --project tsconfig.seed.json scripts/patch-hindi-names.ts",
-    "migrate:hindi-slugs": "ts-node --project tsconfig.seed.json scripts/migrate-hindi-slugs.ts"
+    "migrate:hindi-slugs": "ts-node --project tsconfig.seed.json scripts/migrate-hindi-slugs.ts",
+    "fix:hindi-language": "ts-node --project tsconfig.seed.json scripts/fix-hindi-language.ts"
   },
   "dependencies": {
     "@mux/mux-player-react": "^3.12.0",

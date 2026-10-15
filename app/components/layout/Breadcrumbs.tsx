@@ -25,7 +25,7 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
           itemType="https://schema.org/ListItem"
         >
           <Link
-            href="/"
+            href="/english"
             className="flex items-center gap-1 hover:text-[var(--color-brand-crimson)] transition-colors"
             itemProp="item"
           >

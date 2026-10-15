@@ -202,6 +202,13 @@ export const articleType = defineType({
         layout: 'radio',
       },
       initialValue: 'en',
+      // Editors kept publishing Hindi stories with the default 'en', leaking them into the English site.
+      validation: (rule) =>
+        rule.custom((value, { document }) =>
+          value !== 'hi' && /[ऀ-ॿ]/.test(String(document?.title ?? ''))
+            ? 'Title is in Hindi — set Language to Hindi'
+            : true
+        ),
     }),
     defineField({
       name: 'hindiCategory',
