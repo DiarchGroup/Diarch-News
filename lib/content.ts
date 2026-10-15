@@ -182,8 +182,7 @@ export function decodeRouteSegment(value: string) {
   }
 }
 
-// Returns null when Sanity is off or unreachable — the only case callers fall back to mock data.
-// An empty list from Sanity is real and must stay empty, or placeholder stories reach the live site.
+// Returns null when Sanity is off or unreachable. An empty list from Sanity is real and must stay empty.
 async function sanityFetch<T>(query: string, params: Record<string, unknown> = {}): Promise<T | null> {
   if (!hasSanityConfig || !sanityClient) {
     return null;
@@ -195,9 +194,15 @@ async function sanityFetch<T>(query: string, params: Record<string, unknown> = {
     });
   } catch (error) {
     unstable_rethrow(error);
-    console.warn('Sanity fetch failed, falling back to mock data.', error);
+    console.warn('Sanity fetch failed.', error);
     return null;
   }
+}
+
+// Mock content is only for local dev without Sanity env. When Sanity is configured, a missing or
+// failed lookup must 404 / list nothing, never serve placeholder stories on the live site.
+function devMock<T>(mock: () => T, empty: T): T {
+  return hasSanityConfig ? empty : mock();
 }
 
 function normalizeArticle(article: SanityArticle | null | undefined): Article | null {
@@ -255,10 +260,10 @@ export async function getHomepageData() {
   const normalizedArticles = normalizeArticles(articles);
 
   return {
-    articles: normalizedArticles ?? mockArticles,
+    articles: normalizedArticles ?? devMock(() => mockArticles, []),
     sections: hasSections(sections) ? sections : mockSections,
     trendingTopics: hasTopics(topics) ? topics : getMockTrendingTopics(),
-    videos: videos ?? mockVideos,
+    videos: videos ?? devMock(() => mockVideos, []),
   };
 }
 
@@ -284,20 +289,18 @@ export async function getSectionBySlug(slug: string) {
 
 export async function getArticlesBySection(slug: string, limit = 24) {
   const articles = await sanityFetch<SanityArticle[]>(articlesBySectionQuery, { slug, limit });
-  // ponytail: [] from Sanity means "no English stories", only fall back to mock when Sanity is off/down
-  return normalizeArticles(articles) ?? getMockArticlesBySection(slug);
+  return normalizeArticles(articles) ?? devMock(() => getMockArticlesBySection(slug), []);
 }
 
 export async function getArticleBySlug(slug: string) {
   const article = await sanityFetch<SanityArticle>(articleBySlugQuery, { slug });
-  return normalizeArticle(article) ?? mockArticles.find((item) => item.slug === slug) ?? null;
+  return normalizeArticle(article) ?? devMock(() => mockArticles.find((item) => item.slug === slug) ?? null, null);
 }
 
 export async function getArticleById(id: string) {
   const article = await sanityFetch<SanityArticle>(articleByIdQuery, { id });
   return normalizeArticle(article)
-    ?? [...mockArticles, ...mockHindiArticles].find((item) => item._id === id)
-    ?? null;
+    ?? devMock(() => [...mockArticles, ...mockHindiArticles].find((item) => item._id === id) ?? null, null);
 }
 
 export async function getRelatedArticles(article: Article, count = 4) {
@@ -309,7 +312,7 @@ export async function getRelatedArticles(article: Article, count = 4) {
   });
   const normalizedArticles = normalizeArticles(relatedArticles);
 
-  return normalizedArticles ?? getMockRelatedArticles(article, count);
+  return normalizedArticles ?? devMock(() => getMockRelatedArticles(article, count), []);
 }
 
 export async function getTopicBySlug(slug: string) {
@@ -325,9 +328,9 @@ export async function getArticlesByTopic(slug: string, limit = 24) {
     return normalizedArticles;
   }
 
-  return mockArticles.filter((article) =>
+  return devMock(() => mockArticles.filter((article) =>
     article.topics.some((topic) => topic.slug === slug)
-  );
+  ), []);
 }
 
 export async function getSearchArticles(query: string, limit = 30) {
@@ -348,6 +351,10 @@ export async function getSearchArticles(query: string, limit = 30) {
     return normalizedArticles;
   }
 
+  if (hasSanityConfig) {
+    return [];
+  }
+
   const lowerQuery = trimmedQuery.toLowerCase();
   return mockArticles.filter(
     (article) =>
@@ -360,17 +367,17 @@ export async function getSearchArticles(query: string, limit = 30) {
 
 export async function getVideos(limit = 6) {
   const videos = await sanityFetch<Video[]>(videosQuery);
-  return (videos ?? mockVideos).slice(0, limit);
+  return (videos ?? devMock(() => mockVideos, [])).slice(0, limit);
 }
 
 export async function getAllVideos(limit = 24) {
   const videos = await sanityFetch<Video[]>(allVideosQuery, { limit });
-  return videos ?? mockVideos.slice(0, limit);
+  return videos ?? devMock(() => mockVideos.slice(0, limit), []);
 }
 
 export async function getVideoBySlug(slug: string) {
   const video = await sanityFetch<Video>(videoBySlugQuery, { slug });
-  return video ?? mockVideos.find((v) => v.slug === slug) ?? null;
+  return video ?? devMock(() => mockVideos.find((v) => v.slug === slug) ?? null, null);
 }
 
 export async function getSubSectionBySlug(sectionSlug: string, subSectionSlug: string) {
@@ -406,7 +413,7 @@ export async function getHindiArticles(limit = 24, category?: string): Promise<A
       { limit }
     );
     const normalized = normalizeArticles(sanityArticles);
-    if (normalized) return normalized;
+    return normalized ?? [];
   }
   let articles = mockHindiArticles;
   if (category && category !== 'all') {
@@ -422,8 +429,7 @@ export async function getHindiArticleBySlug(slug: string): Promise<Article | nul
       groq`*[_type == "article" && language == "hi" && (slug.current == $slug || $slug in legacySlugs)][0] ${articleProjection}`,
       { slug: decodedSlug }
     );
-    const normalized = normalizeArticle(article);
-    if (normalized) return normalized;
+    return normalizeArticle(article);
   }
   return mockHindiArticles.find((a) => a.slug === decodedSlug) ?? null;
 }
@@ -456,7 +462,7 @@ export async function getHindiArticlesBySection(
       { sectionSlug, limit }
     );
     const normalized = normalizeArticles(articles);
-    if (normalized) return normalized;
+    return normalized ?? [];
   }
   let result = mockHindiArticles.filter((a) => a.section?.slug === sectionSlug);
   if (subSectionSlug) {
@@ -477,7 +483,7 @@ export async function getArticlesBySubSection(
       { sectionSlug, subSectionSlug, limit }
     );
     const normalized = normalizeArticles(articles);
-    if (normalized) return normalized;
+    return normalized ?? [];
   }
   return mockArticles
     .filter((a) => a.section?.slug === sectionSlug && a.subSection?.slug === subSectionSlug)
@@ -509,8 +515,8 @@ export async function getRecentArticlesForNewsSitemap(hoursBack = 48): Promise<N
   const since = new Date(Date.now() - hoursBack * 60 * 60 * 1000).toISOString();
 
   const articles = await sanityFetch<NewsSitemapArticle[]>(recentArticlesQuery, { since });
-  if (Array.isArray(articles)) {
-    return articles;
+  if (articles || hasSanityConfig) {
+    return articles ?? [];
   }
 
   const sinceMs = Date.parse(since);
