@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import HeroCard from '@/app/components/cards/HeroCard';
 import StoryCard from '@/app/components/cards/StoryCard';
@@ -8,6 +9,13 @@ import VideoRail from '@/app/components/modules/VideoRail';
 import AdSlot from '@/app/components/modules/AdSlot';
 import { getHomepageData } from '@/lib/content';
 import OpinionPoll from '@/app/components/ui/OpinionPoll';
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: '/',
+    languages: { 'en-IN': '/', 'hi-IN': '/hindi', 'x-default': '/' },
+  },
+};
 
 export default async function HomePage() {
   const { articles, sections, trendingTopics, videos } = await getHomepageData();

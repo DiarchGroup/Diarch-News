@@ -31,6 +31,7 @@ export async function generateMetadata({ params }: HindiSectionPageProps): Promi
   if (!section) return {};
   return {
     title: `${section.name} — हिंदी समाचार | Diarch News`,
+    alternates: { canonical: `/hindi/${section.slug}` },
     description: `${section.name} की ताज़ा खबरें हिंदी में।`,
   };
 }

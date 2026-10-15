@@ -23,6 +23,7 @@ export async function generateMetadata({ params }: EditionPageProps): Promise<Me
 
   return {
     title: `${edition.city} News`,
+    alternates: { canonical: `/edition/${slug}` },
     description: `Latest news from ${edition.city}. Local stories, politics, crime, and more from Diarch News.`,
   };
 }

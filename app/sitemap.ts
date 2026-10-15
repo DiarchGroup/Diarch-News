@@ -11,20 +11,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const section of sections) {
     const articles = await getArticlesBySection(section.slug, 100);
     for (const article of articles) {
+      // Section queries return both languages; Hindi articles live under /hindi.
+      const prefix = article.language === 'hi' ? '/hindi' : '';
       articleEntries.push({
-        url: `${baseUrl}/${section.slug}/${article.slug}`,
-        lastModified: new Date(article.publishedAt),
+        url: `${baseUrl}${prefix}/${article.section.slug}/${article.slug}`,
+        lastModified: new Date(article.updatedAt || article.publishedAt),
         changeFrequency: 'weekly',
         priority: 0.7,
       });
     }
   }
 
-  const sectionEntries: MetadataRoute.Sitemap = sections.map((section) => ({
-    url: `${baseUrl}/${section.slug}`,
+  const sectionEntries: MetadataRoute.Sitemap = sections.flatMap((section) =>
+    [`/${section.slug}`, `/hindi/${section.slug}`].map((path) => ({
+      url: `${baseUrl}${path}`,
+      lastModified: new Date(),
+      changeFrequency: 'hourly' as const,
+      priority: 0.8,
+    }))
+  );
+
+  const staticEntries: MetadataRoute.Sitemap = ['/hindi', '/videos', '/about', '/contact'].map((path) => ({
+    url: `${baseUrl}${path}`,
     lastModified: new Date(),
-    changeFrequency: 'hourly',
-    priority: 0.8,
+    changeFrequency: path === '/hindi' || path === '/videos' ? 'hourly' : 'monthly',
+    priority: path === '/hindi' ? 0.9 : 0.5,
   }));
 
   return [
@@ -34,6 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'hourly',
       priority: 1,
     },
+    ...staticEntries,
     ...sectionEntries,
     ...articleEntries,
   ];

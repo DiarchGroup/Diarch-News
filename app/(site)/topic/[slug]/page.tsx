@@ -23,6 +23,7 @@ export async function generateMetadata({ params }: TopicPageProps): Promise<Meta
 
   return {
     title: `${topic.name} — Latest News & Updates`,
+    alternates: { canonical: `/topic/${topic.slug}` },
     description: `Follow the latest news and updates on ${topic.name}. In-depth coverage, analysis, and breaking stories from Diarch News.`,
   };
 }

@@ -9,6 +9,10 @@ import TrendingRail from '@/app/components/modules/TrendingRail';
 export const metadata: Metadata = {
   title: 'हिंदी समाचार | Diarch News',
   description: 'भारत और दुनिया की ताज़ा खबरें हिंदी में। राजनीति, खेल, मनोरंजन, व्यापार और टेक्नोलॉजी समाचार।',
+  alternates: {
+    canonical: '/hindi',
+    languages: { 'en-IN': '/', 'hi-IN': '/hindi', 'x-default': '/' },
+  },
   openGraph: {
     title: 'हिंदी समाचार | Diarch News',
     description: 'भारत और दुनिया की ताज़ा खबरें हिंदी में।',

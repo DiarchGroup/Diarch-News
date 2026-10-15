@@ -4,7 +4,7 @@ import Footer from '@/app/components/layout/Footer';
 import BackToTop from '@/app/components/ui/BackToTop';
 import VideoLightbox from '@/app/components/ui/VideoLightbox';
 import { getBreakingNewsHeadlines, getAllSections, getAllEditions } from '@/lib/content';
-import { getAbsoluteUrl, getSiteUrl } from '@/lib/site';
+import { getSiteUrl } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: {
@@ -29,14 +29,6 @@ export const metadata: Metadata = {
   authors: [{ name: 'Diarch News' }],
   creator: 'Diarch News',
   publisher: 'Diarch News',
-  alternates: {
-    canonical: getSiteUrl(),
-    languages: {
-      'en-IN': getSiteUrl(),
-      'hi-IN': getAbsoluteUrl('/hindi'),
-      'x-default': getSiteUrl(),
-    },
-  },
   formatDetection: {
     email: false,
     telephone: false,
