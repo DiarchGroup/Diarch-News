@@ -159,8 +159,9 @@ const searchArticlesQuery = groq`*[
     count(topics[]->[name match $term]) > 0
   )
 ] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleProjection}`;
-const breakingNewsQuery = groq`*[_type == "article" && isBreaking == true && language != "hi"] | order(coalesce(publishedAt, _createdAt) desc)[0...4] { title }`;
-const latestHeadlinesQuery = groq`*[_type == "article" && language != "hi"] | order(coalesce(publishedAt, _createdAt) desc)[0...4] { title }`;
+// $hindi: true → Hindi headlines, false → everything not tagged Hindi
+const breakingNewsQuery = groq`*[_type == "article" && isBreaking == true && (language == "hi") == $hindi] | order(coalesce(publishedAt, _createdAt) desc)[0...4] { title }`;
+const latestHeadlinesQuery = groq`*[_type == "article" && (language == "hi") == $hindi] | order(coalesce(publishedAt, _createdAt) desc)[0...4] { title }`;
 const videoBySlugQuery = groq`*[_type == "video" && slug.current == $slug][0] ${videoProjection}`;
 const allVideosQuery = groq`*[_type == "video"] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${videoProjection}`;
 const subSectionBySlugQuery = groq`*[_type == "subSection" && slug.current == $slug && section->slug.current == $sectionSlug][0] {
@@ -181,6 +182,8 @@ export function decodeRouteSegment(value: string) {
   }
 }
 
+// Returns null when Sanity is off or unreachable — the only case callers fall back to mock data.
+// An empty list from Sanity is real and must stay empty, or placeholder stories reach the live site.
 async function sanityFetch<T>(query: string, params: Record<string, unknown> = {}): Promise<T | null> {
   if (!hasSanityConfig || !sanityClient) {
     return null;
@@ -219,19 +222,11 @@ function normalizeArticles(articles: SanityArticle[] | null | undefined): Articl
     .filter((article): article is Article => Boolean(article));
 }
 
-function hasArticles(value: Article[] | null): value is Article[] {
-  return Array.isArray(value) && value.length > 0;
-}
-
 function hasTopics(value: Topic[] | null): value is Topic[] {
   return Array.isArray(value) && value.length > 0;
 }
 
 function hasSections(value: Section[] | null): value is Section[] {
-  return Array.isArray(value) && value.length > 0;
-}
-
-function hasVideos(value: Video[] | null): value is Video[] {
   return Array.isArray(value) && value.length > 0;
 }
 
@@ -260,10 +255,10 @@ export async function getHomepageData() {
   const normalizedArticles = normalizeArticles(articles);
 
   return {
-    articles: hasArticles(normalizedArticles) ? normalizedArticles : mockArticles,
+    articles: normalizedArticles ?? mockArticles,
     sections: hasSections(sections) ? sections : mockSections,
     trendingTopics: hasTopics(topics) ? topics : getMockTrendingTopics(),
-    videos: hasVideos(videos) ? videos : mockVideos,
+    videos: videos ?? mockVideos,
   };
 }
 
@@ -314,9 +309,7 @@ export async function getRelatedArticles(article: Article, count = 4) {
   });
   const normalizedArticles = normalizeArticles(relatedArticles);
 
-  return hasArticles(normalizedArticles)
-    ? normalizedArticles
-    : getMockRelatedArticles(article, count);
+  return normalizedArticles ?? getMockRelatedArticles(article, count);
 }
 
 export async function getTopicBySlug(slug: string) {
@@ -351,7 +344,7 @@ export async function getSearchArticles(query: string, limit = 30) {
   });
   const normalizedArticles = normalizeArticles(articles);
 
-  if (hasArticles(normalizedArticles)) {
+  if (normalizedArticles) {
     return normalizedArticles;
   }
 
@@ -367,12 +360,12 @@ export async function getSearchArticles(query: string, limit = 30) {
 
 export async function getVideos(limit = 6) {
   const videos = await sanityFetch<Video[]>(videosQuery);
-  return hasVideos(videos) ? videos.slice(0, limit) : mockVideos.slice(0, limit);
+  return (videos ?? mockVideos).slice(0, limit);
 }
 
 export async function getAllVideos(limit = 24) {
   const videos = await sanityFetch<Video[]>(allVideosQuery, { limit });
-  return hasVideos(videos) ? videos : mockVideos.slice(0, limit);
+  return videos ?? mockVideos.slice(0, limit);
 }
 
 export async function getVideoBySlug(slug: string) {
@@ -394,10 +387,10 @@ export async function getSubSectionBySlug(sectionSlug: string, subSectionSlug: s
 
 const FALLBACK_HEADLINES: string[] = [];
 
-export async function getBreakingNewsHeadlines(): Promise<string[]> {
-  let articles = await sanityFetch<{ title: string }[]>(breakingNewsQuery);
+export async function getBreakingNewsHeadlines(hindi = false): Promise<string[]> {
+  let articles = await sanityFetch<{ title: string }[]>(breakingNewsQuery, { hindi });
   if (!articles || articles.length === 0) {
-    articles = await sanityFetch<{ title: string }[]>(latestHeadlinesQuery);
+    articles = await sanityFetch<{ title: string }[]>(latestHeadlinesQuery, { hindi });
   }
   if (!articles || articles.length === 0) return FALLBACK_HEADLINES;
   return articles.map((a) => a.title);
@@ -413,7 +406,7 @@ export async function getHindiArticles(limit = 24, category?: string): Promise<A
       { limit }
     );
     const normalized = normalizeArticles(sanityArticles);
-    if (hasArticles(normalized)) return normalized;
+    if (normalized) return normalized;
   }
   let articles = mockHindiArticles;
   if (category && category !== 'all') {
@@ -463,7 +456,7 @@ export async function getHindiArticlesBySection(
       { sectionSlug, limit }
     );
     const normalized = normalizeArticles(articles);
-    if (hasArticles(normalized)) return normalized;
+    if (normalized) return normalized;
   }
   let result = mockHindiArticles.filter((a) => a.section?.slug === sectionSlug);
   if (subSectionSlug) {
@@ -484,7 +477,7 @@ export async function getArticlesBySubSection(
       { sectionSlug, subSectionSlug, limit }
     );
     const normalized = normalizeArticles(articles);
-    if (hasArticles(normalized)) return normalized;
+    if (normalized) return normalized;
   }
   return mockArticles
     .filter((a) => a.section?.slug === sectionSlug && a.subSection?.slug === subSectionSlug)
@@ -499,7 +492,7 @@ export async function getSectionBreakingNews(sectionSlug: string): Promise<Artic
       { sectionSlug }
     );
     const normalized = normalizeArticles(articles);
-    if (hasArticles(normalized)) return normalized;
+    if (normalized) return normalized;
   }
   return [];
 }

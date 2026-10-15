@@ -16,6 +16,7 @@ import WeatherWidget from '../ui/WeatherWidget';
 
 interface HeaderProps {
   breakingNews?: string[];
+  hindiBreakingNews?: string[];
   sections?: Section[];
   editions?: Edition[];
 }
@@ -31,7 +32,7 @@ const navGroups = [
 ];
 
 
-export default function Header({ breakingNews = [], sections = mockSections, editions = mockEditions }: HeaderProps) {
+export default function Header({ breakingNews = [], hindiBreakingNews = [], sections = mockSections, editions = mockEditions }: HeaderProps) {
   const { theme, toggleTheme } = useTheme();
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -72,7 +73,7 @@ export default function Header({ breakingNews = [], sections = mockSections, edi
   }, []);
 
   const pathname = usePathname();
-  const isHindi = pathname.startsWith('/hindi');
+  const isHindi = pathname === '/' || pathname.startsWith('/hindi');
 
   const primarySections = sections.slice(0, 8);
   const moreSections = sections.slice(8);
@@ -101,7 +102,7 @@ export default function Header({ breakingNews = [], sections = mockSections, edi
             
             <div className="flex items-center gap-4 shrink-0">
               <Link
-                href={isHindi ? '/' : '/hindi'}
+                href={isHindi ? '/english' : '/'}
                 className="lg:hidden text-[10px] font-bold tracking-wide text-white bg-[var(--color-brand-crimson)] px-2 py-0.5 rounded hover:bg-[var(--color-brand-crimson-dark)] transition-colors"
               >
                 {isHindi ? 'ENG' : 'हिंदी'}
@@ -126,7 +127,7 @@ export default function Header({ breakingNews = [], sections = mockSections, edi
         }`}>
           <div className="container-news flex items-center justify-between h-14 lg:h-16">
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="Diarch News Home">
+            <Link href={isHindi ? '/' : '/english'} className="flex items-center gap-2 shrink-0" aria-label="Diarch News Home">
               <Image
                 src="/wide-logo.jpg"
                 alt="Diarch News"
@@ -169,7 +170,7 @@ export default function Header({ breakingNews = [], sections = mockSections, edi
                 </button>
               )}
               <Link
-                href={isHindi ? '/' : '/hindi'}
+                href={isHindi ? '/english' : '/'}
                 className="px-3 py-1.5 text-sm font-bold text-white bg-[var(--color-brand-crimson)] hover:bg-[var(--color-brand-crimson-dark)] rounded transition-colors ml-1"
               >
                 {isHindi ? 'English' : 'हिंदी'}
@@ -221,12 +222,12 @@ export default function Header({ breakingNews = [], sections = mockSections, edi
         <div className="bg-[var(--color-brand-crimson)] text-white overflow-hidden h-7 flex items-center">
           <span className="bg-[var(--color-brand-crimson-dark)] px-3 py-1 text-xs font-bold tracking-wider shrink-0 flex items-center gap-1.5 h-full z-10">
             <span className="w-2 h-2 bg-white rounded-full badge-breaking" />
-            BREAKING
+            {isHindi ? 'ब्रेकिंग' : 'BREAKING'}
           </span>
           <div className="overflow-hidden flex-1 relative">
             <div className="ticker-animate whitespace-nowrap flex items-center gap-8 pl-4">
               {/* Render twice for seamless loop */}
-              {[...breakingNews, ...breakingNews].map((headline, i) => (
+              {(isHindi ? [...hindiBreakingNews, ...hindiBreakingNews] : [...breakingNews, ...breakingNews]).map((headline, i) => (
                 <span key={i} className="text-xs font-medium">
                   {headline}
                   <span className="text-white/40 mx-4">•</span>
@@ -301,7 +302,7 @@ export default function Header({ breakingNews = [], sections = mockSections, edi
               {/* Hindi link */}
               <div className="mt-4 pt-4 border-t border-[var(--color-border)]">
                 <Link
-                  href={isHindi ? '/' : '/hindi'}
+                  href={isHindi ? '/english' : '/'}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--color-brand-crimson)] text-white font-bold text-sm"
                   onClick={() => setMobileMenuOpen(false)}
                 >

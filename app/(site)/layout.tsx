@@ -32,8 +32,8 @@ export const metadata: Metadata = {
   alternates: {
     canonical: getSiteUrl(),
     languages: {
-      'en-IN': getSiteUrl(),
-      'hi-IN': getAbsoluteUrl('/hindi'),
+      'en-IN': getAbsoluteUrl('/english'),
+      'hi-IN': getSiteUrl(),
       'x-default': getSiteUrl(),
     },
   },
@@ -130,8 +130,9 @@ export default async function SiteLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [breakingNews, sections, editions] = await Promise.all([
+  const [breakingNews, hindiBreakingNews, sections, editions] = await Promise.all([
     getBreakingNewsHeadlines(),
+    getBreakingNewsHeadlines(true),
     getAllSections(),
     getAllEditions(),
   ]);
@@ -140,7 +141,7 @@ export default async function SiteLayout({
     <div className="min-h-full flex flex-col bg-[var(--color-surface)] text-[var(--color-text-primary)]">
       <OrganizationJsonLd />
       <WebSiteJsonLd />
-      <Header breakingNews={breakingNews} sections={sections} editions={editions} />
+      <Header breakingNews={breakingNews} hindiBreakingNews={hindiBreakingNews} sections={sections} editions={editions} />
       <main className="flex-1 pt-3 lg:pt-5 pb-6 lg:pb-8 animate-fade-in" id="main-content">
         {children}
       </main>

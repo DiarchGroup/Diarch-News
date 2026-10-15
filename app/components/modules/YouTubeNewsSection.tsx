@@ -4,12 +4,19 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { FiPlay, FiYoutube } from 'react-icons/fi';
 import { formatDistanceToNow } from 'date-fns';
+import { hi } from 'date-fns/locale';
 import { YOUTUBE_CHANNEL_URL, type YouTubeVideo } from '@/lib/youtube';
 
 const thumb = (id: string, size: 'hq' | 'maxres' = 'hq') => `https://i.ytimg.com/vi/${id}/${size}default.jpg`;
-const ago = (date: string) => formatDistanceToNow(new Date(date), { addSuffix: true });
 
-export default function YouTubeNewsSection({ videos }: { videos: YouTubeVideo[] }) {
+const LABELS = {
+  en: { latest: 'Latest', heading: 'Diarch News Videos', upNext: 'Up next', subscribe: 'Subscribe', play: 'Play' },
+  hi: { latest: 'ताज़ा', heading: 'Diarch News वीडियो', upNext: 'अगला वीडियो', subscribe: 'सब्सक्राइब', play: 'चलाएं' },
+};
+
+export default function YouTubeNewsSection({ videos, hindi = false }: { videos: YouTubeVideo[]; hindi?: boolean }) {
+  const t = LABELS[hindi ? 'hi' : 'en'];
+  const ago = (date: string) => formatDistanceToNow(new Date(date), { addSuffix: true, locale: hindi ? hi : undefined });
   const [activeId, setActiveId] = useState(videos[0].id);
   // Iframe only mounts after a click, so the homepage doesn't pay for YouTube's player on load.
   const [playing, setPlaying] = useState(false);
@@ -26,9 +33,9 @@ export default function YouTubeNewsSection({ videos }: { videos: YouTubeVideo[] 
         <div className="flex items-center gap-3">
           <span className="flex items-center gap-1.5 bg-[var(--color-breaking)] text-white text-xs font-bold px-2 py-1 rounded uppercase tracking-wider">
             <span className="w-2 h-2 bg-white rounded-full badge-breaking" />
-            Latest
+            {t.latest}
           </span>
-          <h2 className="text-base sm:text-lg whitespace-nowrap font-bold text-[var(--color-text-primary)]">Diarch News Videos</h2>
+          <h2 className="text-base sm:text-lg whitespace-nowrap font-bold text-[var(--color-text-primary)]">{t.heading}</h2>
         </div>
         <a
           href={`${YOUTUBE_CHANNEL_URL}?sub_confirmation=1`}
@@ -38,7 +45,7 @@ export default function YouTubeNewsSection({ videos }: { videos: YouTubeVideo[] 
           className="flex items-center gap-1.5 bg-[#FF0000] hover:bg-[#CC0000] text-white text-xs font-bold px-3 py-1.5 rounded-full transition-colors"
         >
           <FiYoutube className="w-4 h-4" />
-          <span className="hidden sm:inline">Subscribe</span>
+          <span className="hidden sm:inline">{t.subscribe}</span>
         </a>
       </div>
 
@@ -60,7 +67,7 @@ export default function YouTubeNewsSection({ videos }: { videos: YouTubeVideo[] 
                 type="button"
                 onClick={() => play(active.id)}
                 className="group absolute inset-0 w-full h-full"
-                aria-label={`Play: ${active.title}`}
+                aria-label={`${t.play}: ${active.title}`}
               >
                 <Image
                   src={thumb(active.id, 'maxres')}
@@ -88,7 +95,7 @@ export default function YouTubeNewsSection({ videos }: { videos: YouTubeVideo[] 
 
         {/* Up next */}
         <div className="lg:col-span-4 flex flex-col min-h-0">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-tertiary)] mb-3">Up next</h3>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-tertiary)] mb-3">{t.upNext}</h3>
           <ul className="flex lg:flex-col gap-4 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto lg:max-h-[30rem] pb-2 -mx-4 px-4 lg:mx-0 lg:px-0 lg:pr-1 scrollbar-hide">
             {videos.filter((video) => video.id !== active.id).map((video) => (
               <li key={video.id} className="shrink-0 w-56 lg:w-auto">
