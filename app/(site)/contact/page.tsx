@@ -3,6 +3,7 @@ import { FiPhone, FiMail, FiMapPin } from 'react-icons/fi';
 
 export const metadata: Metadata = {
   title: 'Contact Us',
+  alternates: { canonical: '/contact' },
   description: 'Get in touch with the Diarch News editorial team. Reach us by phone or email.',
 };
 

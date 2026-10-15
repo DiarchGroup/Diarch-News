@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import { notFound, permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { PortableText } from '@portabletext/react';
@@ -25,9 +26,11 @@ import ViewCounter from '@/app/components/ui/ViewCounter';
 import StoryCard from '@/app/components/cards/StoryCard';
 import HeadlineItem from '@/app/components/cards/HeadlineItem';
 import AdSlot from '@/app/components/modules/AdSlot';
+import SkeletonCard from '@/app/components/ui/SkeletonCard';
 import TrendingRail from '@/app/components/modules/TrendingRail';
 import { formatIST } from '@/lib/date';
 import { FiClock, FiUser, FiCalendar } from 'react-icons/fi';
+import type { Article } from '@/types/content';
 
 interface ArticlePageProps {
   params: Promise<{ section: string; slug: string }>;
@@ -54,7 +57,8 @@ async function getArticleUrlsBySection(sectionSlug: string) {
 export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
   const { section, slug } = await params;
   const article = await getArticleBySlug(slug);
-  if (!article || article.section.slug !== section) return {};
+  // Subsection listing pages share this route.
+  if (!article || article.section.slug !== section) return { alternates: { canonical: `/${section}/${slug}` } };
 
   const imageUrl = getOpenGraphImageUrl(article, 1200, 630);
 
@@ -62,6 +66,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
     title: article.seoTitle || article.title,
     description: article.seoDescription || article.excerpt,
     authors: [{ name: article.author.name }],
+    alternates: { canonical: `/${section}/${article.slug}` },
     openGraph: {
       type: 'article',
       title: article.title,
@@ -81,9 +86,66 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
   };
 }
 
+// Related lists stream in after the article shell. The article lookup, notFound() and
+// redirects above them stay outside any Suspense boundary so crawlers get real 404/308s.
+async function RelatedStories({ articles }: { articles: Promise<Article[]> }) {
+  const relatedArticles = await articles;
+  if (relatedArticles.length === 0) return null;
+
+  return (
+    <section className="mt-8 pt-6 border-t border-[var(--color-border)]" aria-label="Related stories">
+      <h2 className="text-xl font-bold text-[var(--color-text-primary)] mb-4">
+        Related Stories
+      </h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {relatedArticles.map((relatedArticle) => (
+          <StoryCard key={relatedArticle._id} article={relatedArticle} variant="compact" />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+async function MoreInSection({ articles }: { articles: Promise<Article[]> }) {
+  const relatedArticles = await articles;
+
+  return (
+    <div className="px-4">
+      {relatedArticles.slice(0, 4).map((a) => (
+        <div key={a._id} className="py-3 border-b border-[var(--color-border)] last:border-b-0">
+          <Link
+            href={`/${a.section.slug}/${a.slug}`}
+            className="text-sm font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-brand-crimson)] transition-colors line-clamp-2"
+          >
+            {a.title}
+          </Link>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SidebarListSkeleton() {
+  return (
+    <div className="px-4 py-2">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="py-3 space-y-2">
+          <div className="skeleton h-4 w-full rounded" />
+          <div className="skeleton h-4 w-2/3 rounded" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default async function ArticlePage({ params }: ArticlePageProps) {
   const { section: sectionSlug, slug } = await params;
   const article = await getArticleBySlug(slug);
+
+  // Hindi articles also match this route; send them to their real URL instead of serving a duplicate.
+  if (article?.language === 'hi') {
+    permanentRedirect(`/hindi/${article.section.slug}/${article.slug}`);
+  }
 
   if (!article || article.section.slug !== sectionSlug) {
     const subSection = await getSubSectionBySlug(sectionSlug, slug);
@@ -167,7 +229,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     );
   }
 
-  const relatedArticles = await getRelatedArticles(article, 4);
+  // Not awaited: shared by both streamed lists below.
+  const relatedArticles = getRelatedArticles(article, 4);
   const imageUrl = getArticleImageUrl(article, 1200, 675);
   const formattedDate = formatIST(article.publishedAt, 'MMMM d, yyyy, h:mm a');
   const articleUrl = getAbsoluteUrl(`/${sectionSlug}/${slug}`);
@@ -333,18 +396,16 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               </div>
 
               {/* Related Stories */}
-              {relatedArticles.length > 0 && (
-                <section className="mt-8 pt-6 border-t border-[var(--color-border)]" aria-label="Related stories">
-                  <h2 className="text-xl font-bold text-[var(--color-text-primary)] mb-4">
-                    Related Stories
-                  </h2>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {relatedArticles.map((relatedArticle) => (
-                      <StoryCard key={relatedArticle._id} article={relatedArticle} variant="compact" />
-                    ))}
+              <Suspense
+                fallback={
+                  <div className="mt-8 pt-6 border-t border-[var(--color-border)] grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <SkeletonCard />
+                    <SkeletonCard />
                   </div>
-                </section>
-              )}
+                }
+              >
+                <RelatedStories articles={relatedArticles} />
+              </Suspense>
             </article>
 
             {/* ── Sidebar ────────────────────────────────────────── */}
@@ -362,18 +423,9 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                       More in {article.section.name}
                     </h3>
                   </div>
-                  <div className="px-4">
-                    {relatedArticles.slice(0, 4).map((a) => (
-                      <div key={a._id} className="py-3 border-b border-[var(--color-border)] last:border-b-0">
-                        <Link
-                          href={`/${a.section.slug}/${a.slug}`}
-                          className="text-sm font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-brand-crimson)] transition-colors line-clamp-2"
-                        >
-                          {a.title}
-                        </Link>
-                      </div>
-                    ))}
-                  </div>
+                  <Suspense fallback={<SidebarListSkeleton />}>
+                    <MoreInSection articles={relatedArticles} />
+                  </Suspense>
                 </div>
 
                 <AdSlot slotId="article-sidebar-bottom" width={300} height={600} />

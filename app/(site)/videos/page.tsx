@@ -5,6 +5,7 @@ import VideoCard from '@/app/components/cards/VideoCard';
 
 export const metadata: Metadata = {
   title: 'Videos',
+  alternates: { canonical: '/videos' },
   description: 'Watch the latest news videos from Diarch News.',
 };
 

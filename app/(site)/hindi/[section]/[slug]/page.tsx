@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import { notFound, redirect } from 'next/navigation';
+import { Suspense } from 'react';
+import { notFound, permanentRedirect } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -13,6 +14,7 @@ import {
   decodeRouteSegment,
 } from '@/lib/content';
 import { getArticleImageUrl, getOpenGraphImageUrl } from '@/lib/image';
+import type { Article } from '@/types/content';
 import { getAbsoluteUrl } from '@/lib/site';
 import { encodeShortCode } from '@/lib/short-url';
 import Breadcrumbs from '@/app/components/layout/Breadcrumbs';
@@ -25,6 +27,7 @@ import ShareBar from '@/app/components/ui/ShareBar';
 import ViewCounter from '@/app/components/ui/ViewCounter';
 import AdSlot from '@/app/components/modules/AdSlot';
 import TrendingRail from '@/app/components/modules/TrendingRail';
+import SkeletonCard from '@/app/components/ui/SkeletonCard';
 import { PortableText } from '@portabletext/react';
 import { portableTextComponents } from '@/app/components/article/portableTextComponents';
 import { formatIST } from '@/lib/date';
@@ -44,7 +47,7 @@ export async function generateMetadata({ params }: HindiSlugPageProps): Promise<
   const sectionSlug = decodeRouteSegment(rawSectionSlug);
   const slug = decodeRouteSegment(rawSlug);
   const article = await getHindiArticleBySlug(slug);
-  if (!article || article.section.slug !== sectionSlug) return {};
+  if (!article || article.section.slug !== sectionSlug) return { alternates: { canonical: `/hindi/${sectionSlug}/${slug}` } };
 
   const imageUrl = getOpenGraphImageUrl(article, 1200, 630);
   return {
@@ -63,6 +66,60 @@ export async function generateMetadata({ params }: HindiSlugPageProps): Promise<
   };
 }
 
+// Lists stream in after the article shell. The article lookup, notFound() and redirects
+// above them stay outside any Suspense boundary so crawlers get real 404/308s.
+async function StreamedTrendingRail() {
+  return <TrendingRail topics={await getTrendingTopics()} />;
+}
+
+async function HindiRelatedStories({ articles }: { articles: Promise<Article[]> }) {
+  const relatedArticles = await articles;
+  if (relatedArticles.length === 0) return null;
+
+  return (
+    <section className="mt-8 pt-6 border-t border-[var(--color-border)]">
+      <h2 className="text-xl font-bold text-[var(--color-text-primary)] mb-4">और पढ़ें</h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {relatedArticles.map((a) => (
+          <StoryCard key={a._id} article={a} variant="compact" />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+async function MoreHindiNews({ articles }: { articles: Promise<Article[]> }) {
+  const relatedArticles = await articles;
+
+  return (
+    <div className="px-4">
+      {relatedArticles.map((a) => (
+        <div key={a._id} className="py-3 border-b border-[var(--color-border)] last:border-b-0">
+          <Link
+            href={`/hindi/${a.section.slug}/${a.slug}`}
+            className="text-sm font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-brand-crimson)] transition-colors line-clamp-2"
+          >
+            {a.title}
+          </Link>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SidebarListSkeleton() {
+  return (
+    <div className="px-4 py-2">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="py-3 space-y-2">
+          <div className="skeleton h-4 w-full rounded" />
+          <div className="skeleton h-4 w-2/3 rounded" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
   const { section: rawSectionSlug, slug: rawSlug } = await params;
   const sectionSlug = decodeRouteSegment(rawSectionSlug);
@@ -71,7 +128,7 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
   const article = await getHindiArticleBySlug(slug);
 
   if (article && article.section.slug === sectionSlug && slug !== article.slug) {
-    redirect(`/hindi/${sectionSlug}/${article.slug}`);
+    permanentRedirect(`/hindi/${sectionSlug}/${article.slug}`);
   }
 
   // Try subsection if no article matches
@@ -187,11 +244,10 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
 
   const bodyBlocks = Array.isArray(article.body) && article.body.length > 0 ? article.body : null;
 
-  const [allHindiArticles, trendingTopics] = await Promise.all([
-    getHindiArticles(6),
-    getTrendingTopics(),
-  ]);
-  const relatedArticles = allHindiArticles.filter((a) => a._id !== article._id).slice(0, 4);
+  // Not awaited: shared by both streamed lists below.
+  const relatedArticles = getHindiArticles(6).then((all) =>
+    all.filter((a) => a._id !== article._id).slice(0, 4)
+  );
 
   return (
     <div className="min-h-screen">
@@ -204,7 +260,9 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
       </div>
 
       <div className="container-news">
-        <TrendingRail topics={trendingTopics} />
+        <Suspense fallback={<div className="py-4"><div className="skeleton h-8 w-full rounded" /></div>}>
+          <StreamedTrendingRail />
+        </Suspense>
       </div>
 
       <div className="container-news mt-4">
@@ -300,16 +358,16 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
               <ShareBar title={article.title} url={shareUrl} />
             </div>
 
-            {relatedArticles.length > 0 && (
-              <section className="mt-8 pt-6 border-t border-[var(--color-border)]">
-                <h2 className="text-xl font-bold text-[var(--color-text-primary)] mb-4">और पढ़ें</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {relatedArticles.map((a) => (
-                    <StoryCard key={a._id} article={a} variant="compact" />
-                  ))}
+            <Suspense
+              fallback={
+                <div className="mt-8 pt-6 border-t border-[var(--color-border)] grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <SkeletonCard />
+                  <SkeletonCard />
                 </div>
-              </section>
-            )}
+              }
+            >
+              <HindiRelatedStories articles={relatedArticles} />
+            </Suspense>
           </article>
 
           <aside className="hidden lg:block space-y-6" aria-label="Hindi article sidebar">
@@ -319,18 +377,9 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
                 <div className="px-4 py-3 bg-[var(--color-brand-crimson)]">
                   <h3 className="text-sm font-bold text-white tracking-wider uppercase">और हिंदी खबरें</h3>
                 </div>
-                <div className="px-4">
-                  {relatedArticles.map((a) => (
-                    <div key={a._id} className="py-3 border-b border-[var(--color-border)] last:border-b-0">
-                      <Link
-                        href={`/hindi/${a.section.slug}/${a.slug}`}
-                        className="text-sm font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-brand-crimson)] transition-colors line-clamp-2"
-                      >
-                        {a.title}
-                      </Link>
-                    </div>
-                  ))}
-                </div>
+                <Suspense fallback={<SidebarListSkeleton />}>
+                  <MoreHindiNews articles={relatedArticles} />
+                </Suspense>
               </div>
               <AdSlot slotId="hindi-article-sidebar-bottom" width={300} height={600} />
             </div>

@@ -44,6 +44,7 @@ export async function generateMetadata({ params }: VideoPageProps): Promise<Meta
   return {
     title: video.title,
     description: video.description,
+    alternates: { canonical: `/videos/${slug}` },
     openGraph: {
       title: video.title,
       description: video.description,

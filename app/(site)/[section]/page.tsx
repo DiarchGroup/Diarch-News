@@ -26,6 +26,7 @@ export async function generateMetadata({ params }: SectionPageProps): Promise<Me
 
   return {
     title: `${section.name} News`,
+    alternates: { canonical: `/${section.slug}` },
     description: `Latest ${section.name.toLowerCase()} news, analysis, and updates from Diarch News. Stay informed with breaking stories and in-depth coverage.`,
     openGraph: {
       title: `${section.name} News | Diarch News`,

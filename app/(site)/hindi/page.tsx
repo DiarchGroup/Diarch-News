@@ -11,6 +11,11 @@ import { getLatestYouTubeVideos } from '@/lib/youtube';
 export const metadata: Metadata = {
   title: 'हिंदी समाचार | Diarch News',
   description: 'भारत और दुनिया की ताज़ा खबरें हिंदी में। राजनीति, खेल, मनोरंजन, व्यापार और टेक्नोलॉजी समाचार।',
+  alternates: {
+    // `/` re-exports this page, so `/hindi` is a duplicate of the root.
+    canonical: '/',
+    languages: { 'en-IN': '/english', 'hi-IN': '/', 'x-default': '/' },
+  },
   openGraph: {
     title: 'हिंदी समाचार | Diarch News',
     description: 'भारत और दुनिया की ताज़ा खबरें हिंदी में।',

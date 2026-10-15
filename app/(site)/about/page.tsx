@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'About Us',
+  alternates: { canonical: '/about' },
   description:
     "Learn about Diarch News — India's trusted source for breaking news, in-depth analysis, and comprehensive coverage across politics, business, technology, sports, and entertainment.",
 };

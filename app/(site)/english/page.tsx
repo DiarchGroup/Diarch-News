@@ -14,7 +14,10 @@ import { getLatestYouTubeVideos } from '@/lib/youtube';
 import { getAbsoluteUrl } from '@/lib/site';
 
 export const metadata: Metadata = {
-  alternates: { canonical: getAbsoluteUrl('/english') },
+  alternates: {
+    canonical: getAbsoluteUrl('/english'),
+    languages: { 'en-IN': '/english', 'hi-IN': '/', 'x-default': '/' },
+  },
 };
 
 export default async function HomePage() {
