@@ -5,6 +5,8 @@ import HeadlineItem from '@/app/components/cards/HeadlineItem';
 import HindiSubNav from '@/app/components/layout/HindiSubNav';
 import AdSlot from '@/app/components/modules/AdSlot';
 import TrendingRail from '@/app/components/modules/TrendingRail';
+import YouTubeNewsSection from '@/app/components/modules/YouTubeNewsSection';
+import { getLatestYouTubeVideos } from '@/lib/youtube';
 
 export const metadata: Metadata = {
   title: 'हिंदी समाचार | Diarch News',
@@ -16,9 +18,10 @@ export const metadata: Metadata = {
 };
 
 export default async function HindiHomePage() {
-  const [articles, trendingTopics] = await Promise.all([
+  const [articles, trendingTopics, youtubeVideos] = await Promise.all([
     getHindiArticles(24),
     getTrendingTopics(),
+    getLatestYouTubeVideos(),
   ]);
 
   const leadArticle = articles[0];
@@ -42,6 +45,8 @@ export default async function HindiHomePage() {
       </div>
 
       <HindiSubNav />
+
+      {youtubeVideos.length > 0 && <YouTubeNewsSection videos={youtubeVideos} hindi />}
 
       <div className="container-news mt-4">
         <TrendingRail topics={trendingTopics} />
