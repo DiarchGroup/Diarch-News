@@ -1,10 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { RefObject, useEffect, useRef, useState } from 'react';
-import { FiX, FiMapPin, FiTrendingUp, FiClock, FiArrowRight } from 'react-icons/fi';
-import { editions, articles, getTrendingTopics, getMockImageUrl } from '@/lib/mock-data';
+import { FiX, FiMapPin, FiTrendingUp } from 'react-icons/fi';
+import { editions, getTrendingTopics } from '@/lib/mock-data';
 
 interface MegaMenuProps {
   isOpen: boolean;
@@ -138,14 +137,6 @@ export default function MegaMenu({ isOpen, onClose, triggerRef, headerRef, isHin
 
   if (!isOpen) return null;
 
-  // Find language-specific spotlight article
-  const spotlightArticle = articles.find(a => 
-    isHindi 
-      ? a.language === 'hi' && a.isFeatured 
-      : a.language !== 'hi' && a.isFeatured
-  ) || articles[0];
-
-  const spotlightImgUrl = getMockImageUrl(spotlightArticle._id, 400, 250);
   const trendingTopics = getTrendingTopics().slice(0, 4);
 
   return (
@@ -249,54 +240,10 @@ export default function MegaMenu({ isOpen, onClose, triggerRef, headerRef, isHin
               })}
             </div>
 
-            {/* Spotlight & Trending Sidebar (Span 2 columns on Large Screens) */}
+            {/* Trending Sidebar (Span 2 columns on Large Screens) */}
             <div className="lg:col-span-2 border-t lg:border-t-0 lg:border-l border-[var(--color-border)] pt-6 lg:pt-0 lg:pl-6 flex flex-col justify-between">
-              {/* Spotlight Article Card */}
-              <div className="group flex flex-col gap-2">
-                <div className="flex items-center gap-1.5 mb-1 text-[var(--color-brand-crimson)] font-bold text-xs uppercase tracking-wider">
-                  <span className="w-2 h-2 rounded-full bg-[var(--color-brand-crimson)] animate-pulse" />
-                  <span>{isHindi ? 'स्पॉटलाइट' : 'Spotlight'}</span>
-                </div>
-                
-                <Link 
-                  href={isHindi ? `/hindi/${spotlightArticle.section.slug}/${spotlightArticle.slug}` : `/${spotlightArticle.section.slug}/${spotlightArticle.slug}`}
-                  onClick={onClose}
-                  className="flex flex-col gap-2 group/card"
-                >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800">
-                    <Image
-                      src={spotlightImgUrl}
-                      alt={spotlightArticle.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 300px"
-                      className="object-cover transition-transform duration-500 group-hover/card:scale-105"
-                      priority
-                    />
-                    <span className="absolute top-2 left-2 bg-[var(--color-breaking)] text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1 shadow-sm uppercase tracking-wider">
-                      <span className="w-1 h-1 bg-white rounded-full badge-breaking animate-pulse" />
-                      {isHindi ? 'लाइव' : 'Spotlight'}
-                    </span>
-                  </div>
-
-                  <h4 className="font-bold text-[14px] leading-snug text-[var(--color-text-primary)] group-hover/card:text-[var(--color-brand-crimson)] transition-colors line-clamp-2 mt-1">
-                    {spotlightArticle.title}
-                  </h4>
-                  
-                  <div className="flex items-center gap-3 text-[11px] text-[var(--color-text-tertiary)]">
-                    <span className="flex items-center gap-1">
-                      <FiClock className="w-3 h-3" />
-                      {spotlightArticle.readingTime} {isHindi ? 'मिनट' : 'min read'}
-                    </span>
-                    <span className="text-[var(--color-brand-crimson)] font-semibold flex items-center gap-0.5 group-hover/card:translate-x-0.5 transition-transform">
-                      {isHindi ? 'पढ़ें' : 'Read Article'}
-                      <FiArrowRight className="w-3 h-3" />
-                    </span>
-                  </div>
-                </Link>
-              </div>
-
               {/* Trending Topics badge cloud */}
-              <div className="mt-6 pt-5 border-t border-[var(--color-border)]">
+              <div>
                 <div className="flex items-center gap-1.5 mb-3 text-[var(--color-brand-gold)] font-bold text-xs uppercase tracking-wider">
                   <FiTrendingUp className="w-3.5 h-3.5" />
                   <span>{isHindi ? 'ट्रेंडिंग टॉपिक्स' : 'Trending Now'}</span>
