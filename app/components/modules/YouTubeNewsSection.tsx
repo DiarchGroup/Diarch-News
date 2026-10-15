@@ -28,7 +28,7 @@ export default function YouTubeNewsSection({ videos, hindi = false }: { videos: 
   };
 
   return (
-    <section className="container-news mt-8 pt-4 pb-2" aria-label="Latest videos from Diarch News">
+    <section className="container-news py-6" aria-label="Latest videos from Diarch News">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
           <span className="flex items-center gap-1.5 bg-[var(--color-breaking)] text-white text-xs font-bold px-2 py-1 rounded uppercase tracking-wider">

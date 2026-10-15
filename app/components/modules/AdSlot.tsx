@@ -70,7 +70,7 @@ export default function AdSlot({
         width: '100%',
         maxWidth: `${width}px`,
         aspectRatio: `${width} / ${height}`,
-        margin: '0 auto',
+        marginInline: 'auto', // not the margin shorthand: it would wipe parent space-y-* gaps
         // ponytail: inline so a filled slot never shows the placeholder chrome
         ...(creative ? { background: 'none', border: 'none', minHeight: 0 } : {}),
       }}
