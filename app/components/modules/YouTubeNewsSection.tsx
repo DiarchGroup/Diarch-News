@@ -1,0 +1,120 @@
+'use client';
+
+import { useState } from 'react';
+import Image from 'next/image';
+import { FiPlay, FiYoutube } from 'react-icons/fi';
+import { formatDistanceToNow } from 'date-fns';
+import { YOUTUBE_CHANNEL_URL, type YouTubeVideo } from '@/lib/youtube';
+
+const thumb = (id: string, size: 'hq' | 'maxres' = 'hq') => `https://i.ytimg.com/vi/${id}/${size}default.jpg`;
+const ago = (date: string) => formatDistanceToNow(new Date(date), { addSuffix: true });
+
+export default function YouTubeNewsSection({ videos }: { videos: YouTubeVideo[] }) {
+  const [activeId, setActiveId] = useState(videos[0].id);
+  // Iframe only mounts after a click, so the homepage doesn't pay for YouTube's player on load.
+  const [playing, setPlaying] = useState(false);
+  const active = videos.find((video) => video.id === activeId) ?? videos[0];
+
+  const play = (id: string) => {
+    setActiveId(id);
+    setPlaying(true);
+  };
+
+  return (
+    <section className="container-news mt-8 pt-4 pb-2" aria-label="Latest videos from Diarch News">
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-3">
+          <span className="flex items-center gap-1.5 bg-[var(--color-breaking)] text-white text-xs font-bold px-2 py-1 rounded uppercase tracking-wider">
+            <span className="w-2 h-2 bg-white rounded-full badge-breaking" />
+            Latest
+          </span>
+          <h2 className="text-base sm:text-lg whitespace-nowrap font-bold text-[var(--color-text-primary)]">Diarch News Videos</h2>
+        </div>
+        <a
+          href={`${YOUTUBE_CHANNEL_URL}?sub_confirmation=1`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Subscribe to Diarch News on YouTube"
+          className="flex items-center gap-1.5 bg-[#FF0000] hover:bg-[#CC0000] text-white text-xs font-bold px-3 py-1.5 rounded-full transition-colors"
+        >
+          <FiYoutube className="w-4 h-4" />
+          <span className="hidden sm:inline">Subscribe</span>
+        </a>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Main player */}
+        <div className="lg:col-span-8">
+          <div className="relative aspect-video rounded-xl overflow-hidden bg-black">
+            {playing ? (
+              <iframe
+                key={active.id}
+                src={`https://www.youtube-nocookie.com/embed/${active.id}?autoplay=1&rel=0`}
+                title={active.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                className="absolute inset-0 w-full h-full"
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => play(active.id)}
+                className="group absolute inset-0 w-full h-full"
+                aria-label={`Play: ${active.title}`}
+              >
+                <Image
+                  src={thumb(active.id, 'maxres')}
+                  onError={(e) => { e.currentTarget.src = thumb(active.id); }}
+                  alt=""
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  className="object-cover"
+                />
+                <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <span className="w-16 h-16 rounded-full bg-[#FF0000] flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+                    <FiPlay className="w-7 h-7 text-white ml-1" fill="currentColor" />
+                  </span>
+                </span>
+              </button>
+            )}
+          </div>
+          <h3 className="mt-3 text-xl lg:text-2xl font-bold leading-snug text-[var(--color-text-primary)]">
+            {active.title}
+          </h3>
+          <p className="mt-1 text-xs text-[var(--color-text-tertiary)]" suppressHydrationWarning>{ago(active.publishedAt)}</p>
+        </div>
+
+        {/* Up next */}
+        <div className="lg:col-span-4 flex flex-col min-h-0">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-tertiary)] mb-3">Up next</h3>
+          <ul className="flex lg:flex-col gap-4 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto lg:max-h-[30rem] pb-2 -mx-4 px-4 lg:mx-0 lg:px-0 lg:pr-1 scrollbar-hide">
+            {videos.filter((video) => video.id !== active.id).map((video) => (
+              <li key={video.id} className="shrink-0 w-56 lg:w-auto">
+                <button
+                  type="button"
+                  onClick={() => play(video.id)}
+                  className="group flex flex-col lg:flex-row gap-3 text-left w-full"
+                >
+                  <span className="relative block aspect-video w-full lg:w-36 shrink-0 rounded-md overflow-hidden bg-black">
+                    <Image src={thumb(video.id)} alt="" fill sizes="(max-width: 1024px) 224px, 144px" className="object-cover" />
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/40 transition-colors">
+                      <FiPlay className="w-5 h-5 text-white" fill="currentColor" />
+                    </span>
+                  </span>
+                  <span className="min-w-0">
+                    <span className="headline-compact line-clamp-3 text-[var(--color-text-primary)] group-hover:text-[var(--color-brand-crimson)] transition-colors">
+                      {video.title}
+                    </span>
+                    <span className="block mt-1 text-[11px] text-[var(--color-text-tertiary)]" suppressHydrationWarning>{ago(video.publishedAt)}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -140,6 +140,7 @@ const articleBySlugQuery = groq`*[_type == "article" && slug.current == $slug][0
 const articleByIdQuery = groq`*[_type == "article" && _id == $id][0] ${articleProjection}`;
 const relatedArticlesQuery = groq`*[
   _type == "article" &&
+  language != "hi" &&
   slug.current != $slug &&
   (
     section->slug.current == $sectionSlug ||
@@ -147,11 +148,11 @@ const relatedArticlesQuery = groq`*[
   )
 ] | order(coalesce(publishedAt, _createdAt) desc)[0...$count] ${articleProjection}`;
 const sectionBySlugQuery = groq`*[_type == "section" && slug.current == $slug][0] ${sectionProjection}`;
-const articlesBySectionQuery = groq`*[_type == "article" && section->slug.current == $slug] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleProjection}`;
+const articlesBySectionQuery = groq`*[_type == "article" && language != "hi" && section->slug.current == $slug] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleProjection}`;
 const topicBySlugQuery = groq`*[_type == "topic" && slug.current == $slug][0] ${topicProjection}`;
-const articlesByTopicQuery = groq`*[_type == "article" && $slug in topics[]->slug.current] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleProjection}`;
+const articlesByTopicQuery = groq`*[_type == "article" && language != "hi" && $slug in topics[]->slug.current] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleProjection}`;
 const searchArticlesQuery = groq`*[
-  _type == "article" && (
+  _type == "article" && language != "hi" && (
     title match $term ||
     excerpt match $term ||
     section->name match $term ||
@@ -288,8 +289,8 @@ export async function getSectionBySlug(slug: string) {
 
 export async function getArticlesBySection(slug: string, limit = 24) {
   const articles = await sanityFetch<SanityArticle[]>(articlesBySectionQuery, { slug, limit });
-  const normalizedArticles = normalizeArticles(articles);
-  return hasArticles(normalizedArticles) ? normalizedArticles : getMockArticlesBySection(slug);
+  // ponytail: [] from Sanity means "no English stories", only fall back to mock when Sanity is off/down
+  return normalizeArticles(articles) ?? getMockArticlesBySection(slug);
 }
 
 export async function getArticleBySlug(slug: string) {
@@ -327,7 +328,7 @@ export async function getArticlesByTopic(slug: string, limit = 24) {
   const articles = await sanityFetch<SanityArticle[]>(articlesByTopicQuery, { slug, limit });
   const normalizedArticles = normalizeArticles(articles);
 
-  if (hasArticles(normalizedArticles)) {
+  if (normalizedArticles) {
     return normalizedArticles;
   }
 
@@ -478,7 +479,7 @@ export async function getArticlesBySubSection(
 ): Promise<Article[]> {
   if (hasSanityConfig) {
     const articles = await sanityFetch<SanityArticle[]>(
-      groq`*[_type == "article" && section->slug.current == $sectionSlug && subSection->slug.current == $subSectionSlug]
+      groq`*[_type == "article" && language != "hi" && section->slug.current == $sectionSlug && subSection->slug.current == $subSectionSlug]
            | order(publishedAt desc) [0...$limit] ${articleProjection}`,
       { sectionSlug, subSectionSlug, limit }
     );
@@ -493,7 +494,7 @@ export async function getArticlesBySubSection(
 export async function getSectionBreakingNews(sectionSlug: string): Promise<Article[]> {
   if (hasSanityConfig) {
     const articles = await sanityFetch<SanityArticle[]>(
-      groq`*[_type == "article" && isBreaking == true && section->slug.current == $sectionSlug]
+      groq`*[_type == "article" && language != "hi" && isBreaking == true && section->slug.current == $sectionSlug]
            | order(publishedAt desc) [0...5] ${articleProjection}`,
       { sectionSlug }
     );

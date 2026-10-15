@@ -8,14 +8,21 @@ import VideoRail from '@/app/components/modules/VideoRail';
 import AdSlot from '@/app/components/modules/AdSlot';
 import { getHomepageData } from '@/lib/content';
 import OpinionPoll from '@/app/components/ui/OpinionPoll';
+import YouTubeNewsSection from '@/app/components/modules/YouTubeNewsSection';
+import { getLatestYouTubeVideos } from '@/lib/youtube';
 
 export default async function HomePage() {
-  const { articles, sections, trendingTopics, videos } = await getHomepageData();
+  const [{ articles, sections, trendingTopics, videos }, youtubeVideos] = await Promise.all([
+    getHomepageData(),
+    getLatestYouTubeVideos(),
+  ]);
   const heroArticle = articles[0];
+  // YouTube section replaces the hero; the hero only renders if the channel feed is unavailable.
+  const showHero = youtubeVideos.length === 0;
   const supportingArticles = articles.slice(1, 4);
 
   // Section articles — exclude hero article to avoid repetition across page
-  const nonHeroArticles = articles.filter((article) => article._id !== heroArticle._id);
+  const nonHeroArticles = showHero ? articles.filter((article) => article._id !== heroArticle?._id) : articles;
   const indiaArticles = nonHeroArticles.filter((article) => article.section.slug === 'india');
   const techArticles = nonHeroArticles.filter((article) => article.section.slug === 'technology');
   const sportsArticles = nonHeroArticles.filter((article) => article.section.slug === 'sports');
@@ -59,32 +66,34 @@ export default async function HomePage() {
   return (
     <div className="min-h-screen">
       {/* ═══════════════════════════════════════════════════════════
-          HERO SECTION
+          LATEST YOUTUBE VIDEOS (hero fallback)
           ═══════════════════════════════════════════════════════════ */}
-      <section className="container-news mt-8 pt-4 pb-2" aria-label="Top stories">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Hero lead */}
-          <div className="lg:col-span-8">
-            <HeroCard article={heroArticle} />
-          </div>
+      {!showHero ? <YouTubeNewsSection videos={youtubeVideos} /> : (
+        <section className="container-news mt-8 pt-4 pb-2" aria-label="Top stories">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Hero lead */}
+            <div className="lg:col-span-8">
+              <HeroCard article={heroArticle} />
+            </div>
 
-          {/* Supporting stories */}
-          <div className="lg:col-span-4 flex flex-col gap-6">
-            {supportingArticles.map((article, i) => (
-              <StoryCard
-                key={article._id}
-                article={article}
-                variant="horizontal"
-                priority={i === 0}
-              />
-            ))}
-            {/* Top sidebar ad */}
-            <div className="hidden lg:block mt-auto">
-              <AdSlot slotId="sidebar-top" width={300} height={100} />
+            {/* Supporting stories */}
+            <div className="lg:col-span-4 flex flex-col gap-6">
+              {supportingArticles.map((article, i) => (
+                <StoryCard
+                  key={article._id}
+                  article={article}
+                  variant="horizontal"
+                  priority={i === 0}
+                />
+              ))}
+              {/* Top sidebar ad */}
+              <div className="hidden lg:block mt-auto">
+                <AdSlot slotId="sidebar-top" width={300} height={100} />
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ═══════════════════════════════════════════════════════════
           TRENDING TOPICS
@@ -131,9 +140,13 @@ export default async function HomePage() {
               </>
             )}
 
-            {/* Video Rail */}
-            <VideoRail videos={videos} />
-            <hr className="divider" />
+            {/* Video Rail — redundant once the YouTube section is up top */}
+            {showHero && (
+              <>
+                <VideoRail videos={videos} />
+                <hr className="divider" />
+              </>
+            )}
 
             {/* Sports Section */}
             {sportsArticles.length > 0 && sportsSection && (
@@ -202,6 +215,8 @@ export default async function HomePage() {
 
           {/* ── Right sidebar ────────────────────────────────────── */}
           <aside className="space-y-8 hidden lg:block" aria-label="Sidebar">
+            {!showHero && <AdSlot slotId="sidebar-top" width={300} height={100} />}
+
             {/* Latest News */}
             <div className="bg-white rounded-lg border border-[var(--color-border)] overflow-hidden">
               <div className="px-4 py-3 bg-[var(--color-brand-crimson)]">
