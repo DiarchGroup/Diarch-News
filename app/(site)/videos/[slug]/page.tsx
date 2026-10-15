@@ -32,11 +32,6 @@ interface VideoPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateStaticParams() {
-  const videos = await getAllVideos(50);
-  return videos.map((v) => ({ slug: v.slug }));
-}
-
 export async function generateMetadata({ params }: VideoPageProps): Promise<Metadata> {
   const { slug } = await params;
   const video = await getVideoBySlug(slug);
