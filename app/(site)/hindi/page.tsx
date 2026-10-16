@@ -51,7 +51,7 @@ export default async function HindiHomePage() {
 
       <HindiSubNav />
 
-      {youtubeVideos.length > 0 && <YouTubeNewsSection videos={youtubeVideos} hindi />}
+      {youtubeVideos.length > 0 && <YouTubeNewsSection videos={youtubeVideos} />}
 
       <div className="container-news mt-4">
         <TrendingRail topics={trendingTopics} />

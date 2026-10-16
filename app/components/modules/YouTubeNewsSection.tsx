@@ -4,19 +4,15 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { FiPlay, FiYoutube } from 'react-icons/fi';
 import { formatDistanceToNow } from 'date-fns';
-import { hi } from 'date-fns/locale';
 import { YOUTUBE_CHANNEL_URL, type YouTubeVideo } from '@/lib/youtube';
 
 const thumb = (id: string, size: 'hq' | 'maxres' = 'hq') => `https://i.ytimg.com/vi/${id}/${size}default.jpg`;
 
-const LABELS = {
-  en: { latest: 'Latest', heading: 'Diarch News Videos', upNext: 'Up next', subscribe: 'Subscribe', play: 'Play' },
-  hi: { latest: 'ताज़ा', heading: 'Diarch News वीडियो', upNext: 'अगला वीडियो', subscribe: 'सब्सक्राइब', play: 'चलाएं' },
-};
+// English on both editions, matching article cards.
+const t = { latest: 'Latest', heading: 'Diarch News Videos', upNext: 'Up next', subscribe: 'Subscribe', play: 'Play' };
+const ago = (date: string) => formatDistanceToNow(new Date(date), { addSuffix: true });
 
-export default function YouTubeNewsSection({ videos, hindi = false }: { videos: YouTubeVideo[]; hindi?: boolean }) {
-  const t = LABELS[hindi ? 'hi' : 'en'];
-  const ago = (date: string) => formatDistanceToNow(new Date(date), { addSuffix: true, locale: hindi ? hi : undefined });
+export default function YouTubeNewsSection({ videos }: { videos: YouTubeVideo[] }) {
   const [activeId, setActiveId] = useState(videos[0].id);
   // Iframe only mounts after a click, so the homepage doesn't pay for YouTube's player on load.
   const [playing, setPlaying] = useState(false);
