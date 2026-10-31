@@ -18,6 +18,7 @@ export default function EditionSelector({ editions }: EditionSelectorProps) {
     setSelected(edition);
     setIsOpen(false);
     window.localStorage.setItem('preferred-edition', edition.slug);
+    window.dispatchEvent(new Event('editionchange'));
     router.push(`/edition/${edition.slug}`);
   };
 

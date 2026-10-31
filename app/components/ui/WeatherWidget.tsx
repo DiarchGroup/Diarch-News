@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import {
   FiSun, FiCloud, FiCloudRain, FiCloudLightning,
@@ -30,76 +30,65 @@ function getWeatherIcon(code: number): React.ComponentType<{ className?: string 
   return FiCloud;
 }
 
-function resolveEditionSlug(pathname: string): string {
-  // Try extracting from /edition/<slug> in the URL
-  const parts = pathname.split('/');
-  const editionIdx = parts.indexOf('edition');
-  if (editionIdx !== -1 && parts[editionIdx + 1]) {
-    return parts[editionIdx + 1];
-  }
-
-  // Fall back to localStorage preference
-  if (typeof window !== 'undefined') {
-    const saved = window.localStorage.getItem('preferred-edition');
-    if (saved) return saved;
-  }
-
-  return 'patna'; // default edition
+function subscribeEdition(callback: () => void) {
+  window.addEventListener('storage', callback);
+  window.addEventListener('editionchange', callback);
+  return () => {
+    window.removeEventListener('storage', callback);
+    window.removeEventListener('editionchange', callback);
+  };
 }
+
+function getSavedEdition() {
+  return window.localStorage.getItem('preferred-edition') || 'patna';
+}
+
+function getServerEdition() { return 'patna'; }
 
 export default function WeatherWidget() {
   const pathname = usePathname();
-  const [weather, setWeather] = useState<WeatherData | null>(null);
-  const [slug, setSlug] = useState('patna');
-  const [isLoading, setIsLoading] = useState(true);
+  const savedEdition = useSyncExternalStore(subscribeEdition, getSavedEdition, getServerEdition);
+  const parts = pathname.split('/');
+  const editionIndex = parts.indexOf('edition');
+  const slug = (editionIndex !== -1 && parts[editionIndex + 1]) || savedEdition;
+  const lastFetch = useRef({ slug: '', time: 0 });
+  const [result, setResult] = useState<{ slug: string; data: WeatherData | null } | null>(null);
 
-  // Resolve which city edition to show weather for
-  useEffect(() => {
-    setSlug(resolveEditionSlug(pathname));
-  }, [pathname]);
-
-  // Also listen for edition changes via localStorage (cross-tab or same-page)
-  useEffect(() => {
-    const handleStorage = () => {
-      const saved = window.localStorage.getItem('preferred-edition');
-      if (saved && saved !== slug) {
-        setSlug(saved);
-      }
-    };
-
-    // Poll localStorage every 2s because same-page changes don't fire the storage event
-    const poll = setInterval(handleStorage, 2000);
-    window.addEventListener('storage', handleStorage);
-    return () => {
-      clearInterval(poll);
-      window.removeEventListener('storage', handleStorage);
-    };
-  }, [slug]);
-
-  const fetchWeather = useCallback(async () => {
+  const fetchWeather = useCallback(async (signal: AbortSignal) => {
     try {
-      const res = await fetch(`/api/weather?city=${encodeURIComponent(slug)}`);
+      const res = await fetch(`/api/weather?city=${encodeURIComponent(slug)}`, { signal });
       if (!res.ok) return;
       const json = await res.json();
-      if (json?.data) {
-        setWeather(json.data);
+      if (!signal.aborted && json?.data) {
+        setResult({ slug, data: json.data });
       }
     } catch {
       // Keep showing last known data
     } finally {
-      setIsLoading(false);
+      if (!signal.aborted) setResult(previous => previous?.slug === slug ? previous : { slug, data: previous?.data ?? null });
     }
   }, [slug]);
 
   // Fetch on mount + whenever city changes, then refresh every 5 min
   useEffect(() => {
-    setIsLoading(true);
-    fetchWeather();
-    const interval = setInterval(fetchWeather, 5 * 60 * 1000);
-    return () => clearInterval(interval);
-  }, [fetchWeather]);
+    const controller = new AbortController();
+    const refresh = () => {
+      if (!document.hidden && window.matchMedia('(min-width: 640px)').matches &&
+          (lastFetch.current.slug !== slug || Date.now() - lastFetch.current.time >= 5 * 60 * 1000)) {
+        lastFetch.current = { slug, time: Date.now() };
+        fetchWeather(controller.signal);
+      }
+    };
+    refresh();
+    const interval = setInterval(refresh, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', refresh);
+    const media = window.matchMedia('(min-width: 640px)');
+    media.addEventListener('change', refresh);
+    return () => { controller.abort(); lastFetch.current = { slug: '', time: 0 }; clearInterval(interval); document.removeEventListener('visibilitychange', refresh); media.removeEventListener('change', refresh); };
+  }, [fetchWeather, slug]);
 
-  if (isLoading || !weather) {
+  const weather = result?.slug === slug ? result.data : null;
+  if (!weather) {
     return (
       <div className="hidden sm:flex items-center gap-2 text-white/50 text-xs pl-2 border-l border-white/10 animate-pulse select-none">
         <FiCloud className="w-4 h-4" />
@@ -108,14 +97,13 @@ export default function WeatherWidget() {
     );
   }
 
-  const Icon = getWeatherIcon(weather.weatherCode);
 
   return (
     <div
       className="hidden sm:flex items-center gap-2 text-white/80 hover:text-white transition-colors py-1 pl-2 border-l border-white/10 text-xs select-none cursor-default"
       title={`${weather.city}: ${weather.temp}°C ${weather.condition} | Humidity ${weather.humidity}% | Wind ${weather.windSpeed} km/h`}
     >
-      <Icon className="w-4 h-4 text-[var(--color-brand-gold)]" />
+      {React.createElement(getWeatherIcon(weather.weatherCode), { className: 'w-4 h-4 text-[var(--color-brand-gold)]' })}
       <span className="font-semibold">{weather.temp}°C</span>
       <span className="opacity-70">{weather.condition}</span>
       <span className="hidden xl:inline-block opacity-40">|</span>

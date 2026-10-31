@@ -49,19 +49,9 @@ function wmoCodeToCondition(code: number): string {
   return 'Unknown';
 }
 
-// In-memory cache per city (5 min TTL)
-const cache = new Map<string, { data: WeatherResult; ts: number }>();
-const CACHE_TTL = 5 * 60 * 1000;
-
 async function fetchWeatherForCity(slug: string): Promise<WeatherResult | null> {
   const coords = CITY_COORDS[slug];
   if (!coords) return null;
-
-  // Check cache
-  const cached = cache.get(slug);
-  if (cached && Date.now() - cached.ts < CACHE_TTL) {
-    return cached.data;
-  }
 
   try {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=Asia%2FKolkata`;
@@ -81,7 +71,6 @@ async function fetchWeatherForCity(slug: string): Promise<WeatherResult | null> 
       weatherCode: current.weather_code,
     };
 
-    cache.set(slug, { data: result, ts: Date.now() });
     return result;
   } catch {
     return null;
@@ -105,5 +94,5 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Failed to fetch weather data' }, { status: 502 });
   }
 
-  return NextResponse.json({ data: weather });
+  return NextResponse.json({ data: weather }, { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=300' } });
 }

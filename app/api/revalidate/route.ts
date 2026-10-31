@@ -22,6 +22,8 @@ export async function POST(request: NextRequest) {
   const docSlug = slug?.current;
 
   try {
+    // References in article projections can change when any content type changes.
+    revalidateTag('content', { expire: 0 });
     switch (_type) {
       case 'article': {
         revalidatePath('/', 'page');

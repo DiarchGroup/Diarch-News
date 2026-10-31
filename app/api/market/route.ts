@@ -70,7 +70,7 @@ async function fetchUsdInr(): Promise<{ price: number; change: number; changePer
 // retail rate (e.g. GoodReturns / Google) if it drifts.
 const INDIA_GOLD_PREMIUM = 1.18;
 
-async function fetchGoldIndia(): Promise<{ price: number; change: number; changePercent: number } | null> {
+async function fetchGoldIndia(usdInrPromise: ReturnType<typeof fetchUsdInr>): Promise<{ price: number; change: number; changePercent: number } | null> {
   try {
     // MCX Gold futures on Yahoo
     const result = await fetchYahooQuote('GC=F');
@@ -78,7 +78,7 @@ async function fetchGoldIndia(): Promise<{ price: number; change: number; change
 
     // International gold is in USD per troy ounce. Convert to INR per 10g.
     // 1 troy oz = 31.1035g → 10g factor = 10 / 31.1035
-    const usdInr = await fetchYahooQuote('USDINR=X');
+    const usdInr = await usdInrPromise;
     const exchangeRate = usdInr?.price ?? 95.72;
     const pricePerGram = (result.price / 31.1035) * exchangeRate * INDIA_GOLD_PREMIUM;
     const pricePer10g = Math.round(pricePerGram * 10);
@@ -104,14 +104,15 @@ const FALLBACK_DATA: MarketDataItem[] = [
   { name: 'USD/INR', symbol: '₹', value: 95.72, changeAmount: 0.04, changePercent: 0.04 },
 ];
 
-async function fetchAllMarketData(): Promise<MarketDataItem[]> {
+async function fetchAllMarketData(): Promise<{ data: MarketDataItem[]; complete: boolean }> {
+  const usdInrPromise = fetchUsdInr();
   const [nifty, sensex, niftyBank, gold, btc, usdInr] = await Promise.all([
     fetchYahooQuote('^NSEI'),
     fetchYahooQuote('^BSESN'),
     fetchYahooQuote('^NSEBANK'),
-    fetchGoldIndia(),
+    fetchGoldIndia(usdInrPromise),
     fetchBitcoin(),
-    fetchUsdInr(),
+    usdInrPromise,
   ]);
 
   const results: MarketDataItem[] = [];
@@ -142,7 +143,7 @@ async function fetchAllMarketData(): Promise<MarketDataItem[]> {
   push('BITCOIN', '$', btc, 4);
   push('USD/INR', '₹', usdInr, 5);
 
-  return results;
+  return { data: results, complete: [nifty, sensex, niftyBank, gold, btc, usdInr].every(item => item && item.price > 0) };
 }
 
 export async function GET() {
@@ -150,14 +151,16 @@ export async function GET() {
 
   // Return cached data if fresh
   if (cachedData && now - cacheTimestamp < CACHE_DURATION_MS) {
-    return NextResponse.json({ data: cachedData, cached: true, updatedAt: new Date(cacheTimestamp).toISOString() });
+    return NextResponse.json({ data: cachedData, cached: true, updatedAt: new Date(cacheTimestamp).toISOString() }, { headers: { 'Cache-Control': `public, max-age=0, s-maxage=${Math.max(1, Math.floor((CACHE_DURATION_MS - (now - cacheTimestamp)) / 1000))}` } });
   }
 
   try {
-    const data = await fetchAllMarketData();
-    cachedData = data;
-    cacheTimestamp = now;
-    return NextResponse.json({ data, cached: false, updatedAt: new Date(now).toISOString() });
+    const { data, complete } = await fetchAllMarketData();
+    if (complete) {
+      cachedData = data;
+      cacheTimestamp = now;
+    }
+    return NextResponse.json({ data, cached: false, updatedAt: new Date(now).toISOString() }, complete ? { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=180' } } : undefined);
   } catch {
     // If everything fails, return fallback
     return NextResponse.json({ data: cachedData ?? FALLBACK_DATA, cached: true, updatedAt: new Date(cacheTimestamp || now).toISOString() });

@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
-import { FiTrendingUp, FiTrendingDown, FiRefreshCw } from 'react-icons/fi';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
+import { FiTrendingUp, FiTrendingDown } from 'react-icons/fi';
 
 interface MarketItem {
   name: string;
@@ -24,6 +24,7 @@ const INITIAL_DATA: MarketItem[] = [
 const REFRESH_INTERVAL_MS = 3 * 60 * 1000; // Re-fetch every 3 minutes
 
 export default function MarketTicker() {
+  const lastFetch = useRef(0);
   const [marketData, setMarketData] = useState<MarketItem[]>(INITIAL_DATA);
   const [isLive, setIsLive] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
@@ -44,12 +45,18 @@ export default function MarketTicker() {
   }, []);
 
   useEffect(() => {
-    // Fetch immediately on mount
-    fetchMarketData();
-
-    // Then refresh periodically
-    const interval = setInterval(fetchMarketData, REFRESH_INTERVAL_MS);
-    return () => clearInterval(interval);
+    const media = window.matchMedia('(min-width: 768px)');
+    const refresh = () => {
+      if (!document.hidden && media.matches && Date.now() - lastFetch.current >= REFRESH_INTERVAL_MS) {
+        lastFetch.current = Date.now();
+        fetchMarketData();
+      }
+    };
+    refresh();
+    const interval = setInterval(refresh, REFRESH_INTERVAL_MS);
+    document.addEventListener('visibilitychange', refresh);
+    media.addEventListener('change', refresh);
+    return () => { clearInterval(interval); document.removeEventListener('visibilitychange', refresh); media.removeEventListener('change', refresh); };
   }, [fetchMarketData]);
 
   const formatNumber = (num: number, isGold: boolean) => {

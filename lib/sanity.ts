@@ -11,6 +11,7 @@ export const sanityConfig = {
   dataset,
   apiVersion,
   useCdn: false,
+  perspective: 'published',
 } as const;
 
 export const hasSanityConfig = useSanity && Boolean(projectId && dataset);

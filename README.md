@@ -46,3 +46,17 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+### Content freshness and public data caching
+
+Published Sanity content uses Next.js's 60-second data revalidation, with the
+Sanity API (not its CDN) as the source. Stale content can be served during
+background revalidation. The existing secret-protected `/api/revalidate`
+endpoint also invalidates the shared content tag when a configured Sanity
+webhook calls it; webhook configuration is optional and is not included here.
+Referenced section, topic, author, edition, and video changes should also call
+that endpoint. No preview or write-token data is included in this cache.
+
+Successful weather responses are shared for five minutes per request URL;
+complete market responses are shared for three minutes. Errors and incomplete
+market results are not publicly cached. View-count writes remain uncached.

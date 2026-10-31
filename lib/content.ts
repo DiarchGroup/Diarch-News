@@ -62,14 +62,13 @@ const imageProjection = `{
   asset
 }`;
 
-const articleProjection = `{
+const articleListProjection = `{
   _id,
   _type,
   title,
   "slug": slug.current,
   "legacySlugs": legacySlugs,
   excerpt,
-  body,
   "heroImage": heroImage${imageProjection},
   "author": author->${authorProjection},
   "section": section->${sectionProjection},
@@ -98,9 +97,10 @@ const articleProjection = `{
   hindiCategory,
   seoTitle,
   seoDescription,
-  "ogImage": ogImage${imageProjection},
-  adMarkers
+  "ogImage": ogImage${imageProjection}
 }`;
+
+const articleProjection = articleListProjection.replace(/}$/, `, body, adMarkers }`);
 
 const videoProjection = `{
   _id,
@@ -134,7 +134,7 @@ const editionsQuery = groq`*[_type == "edition"] | order(order asc, city asc) ${
 const editionBySlugQuery = groq`*[_type == "edition" && slug.current == $slug][0] ${editionProjection}`;
 const topicsQuery = groq`*[_type == "topic"] | order(name asc) ${topicProjection}`;
 const trendingTopicsQuery = groq`*[_type == "topic" && isTrending == true] | order(name asc) ${topicProjection}`;
-const homepageArticlesQuery = groq`*[_type == "article" && language != "hi"] | order(coalesce(publishedAt, _createdAt) desc)[0...24] ${articleProjection}`;
+const homepageArticlesQuery = groq`*[_type == "article" && language != "hi"] | order(coalesce(publishedAt, _createdAt) desc)[0...24] ${articleListProjection}`;
 const videosQuery = groq`*[_type == "video"] | order(coalesce(publishedAt, _createdAt) desc)[0...6] ${videoProjection}`;
 const articleBySlugQuery = groq`*[_type == "article" && slug.current == $slug][0] ${articleProjection}`;
 const articleByIdQuery = groq`*[_type == "article" && _id == $id][0] ${articleProjection}`;
@@ -146,11 +146,11 @@ const relatedArticlesQuery = groq`*[
     section->slug.current == $sectionSlug ||
     count((topics[]->slug.current)[@ in $topicSlugs]) > 0
   )
-] | order(coalesce(publishedAt, _createdAt) desc)[0...$count] ${articleProjection}`;
+] | order(coalesce(publishedAt, _createdAt) desc)[0...$count] ${articleListProjection}`;
 const sectionBySlugQuery = groq`*[_type == "section" && slug.current == $slug][0] ${sectionProjection}`;
-const articlesBySectionQuery = groq`*[_type == "article" && language != "hi" && section->slug.current == $slug] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleProjection}`;
+const articlesBySectionQuery = groq`*[_type == "article" && language != "hi" && section->slug.current == $slug] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleListProjection}`;
 const topicBySlugQuery = groq`*[_type == "topic" && slug.current == $slug][0] ${topicProjection}`;
-const articlesByTopicQuery = groq`*[_type == "article" && language != "hi" && $slug in topics[]->slug.current] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleProjection}`;
+const articlesByTopicQuery = groq`*[_type == "article" && language != "hi" && $slug in topics[]->slug.current] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleListProjection}`;
 const searchArticlesQuery = groq`*[
   _type == "article" && language != "hi" && (
     title match $term ||
@@ -158,7 +158,7 @@ const searchArticlesQuery = groq`*[
     section->name match $term ||
     count(topics[]->[name match $term]) > 0
   )
-] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleProjection}`;
+] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleListProjection}`;
 // $hindi: true → Hindi headlines, false → everything not tagged Hindi
 const breakingNewsQuery = groq`*[_type == "article" && isBreaking == true && (language == "hi") == $hindi] | order(coalesce(publishedAt, _createdAt) desc)[0...4] { title }`;
 const latestHeadlinesQuery = groq`*[_type == "article" && (language == "hi") == $hindi] | order(coalesce(publishedAt, _createdAt) desc)[0...4] { title }`;
@@ -190,7 +190,7 @@ async function sanityFetch<T>(query: string, params: Record<string, unknown> = {
 
   try {
     return await sanityClient.fetch<T>(query, params, {
-      cache: 'no-store',
+      next: { revalidate: 60, tags: ['content'] },
     });
   } catch (error) {
     unstable_rethrow(error);
@@ -409,7 +409,7 @@ export async function getHindiArticles(limit = 24, category?: string): Promise<A
       ? ` && hindiCategory == "${category}"`
       : '';
     const sanityArticles = await sanityFetch<SanityArticle[]>(
-      groq`*[_type == "article" && language == "hi"${categoryFilter}] | order(publishedAt desc) [0...$limit] ${articleProjection}`,
+      groq`*[_type == "article" && language == "hi"${categoryFilter}] | order(publishedAt desc) [0...$limit] ${articleListProjection}`,
       { limit }
     );
     const normalized = normalizeArticles(sanityArticles);
@@ -458,7 +458,7 @@ export async function getHindiArticlesBySection(
   if (hasSanityConfig) {
     const articles = await sanityFetch<SanityArticle[]>(
       groq`*[_type == "article" && language == "hi" && section->slug.current == $sectionSlug${subFilter}]
-           | order(publishedAt desc) [0...$limit] ${articleProjection}`,
+           | order(publishedAt desc) [0...$limit] ${articleListProjection}`,
       { sectionSlug, limit }
     );
     const normalized = normalizeArticles(articles);
@@ -479,7 +479,7 @@ export async function getArticlesBySubSection(
   if (hasSanityConfig) {
     const articles = await sanityFetch<SanityArticle[]>(
       groq`*[_type == "article" && language != "hi" && section->slug.current == $sectionSlug && subSection->slug.current == $subSectionSlug]
-           | order(publishedAt desc) [0...$limit] ${articleProjection}`,
+           | order(publishedAt desc) [0...$limit] ${articleListProjection}`,
       { sectionSlug, subSectionSlug, limit }
     );
     const normalized = normalizeArticles(articles);
@@ -494,7 +494,7 @@ export async function getSectionBreakingNews(sectionSlug: string): Promise<Artic
   if (hasSanityConfig) {
     const articles = await sanityFetch<SanityArticle[]>(
       groq`*[_type == "article" && language != "hi" && isBreaking == true && section->slug.current == $sectionSlug]
-           | order(publishedAt desc) [0...5] ${articleProjection}`,
+           | order(publishedAt desc) [0...5] ${articleListProjection}`,
       { sectionSlug }
     );
     const normalized = normalizeArticles(articles);
