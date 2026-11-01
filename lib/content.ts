@@ -166,11 +166,12 @@ const allVideosQuery = groq`*[_type == "video"] | order(coalesce(publishedAt, _c
 const subSectionBySlugQuery = groq`*[_type == "subSection" && slug.current == $slug && section->slug.current == $sectionSlug][0] {
   _id, _type, name, hindiName, "slug": slug.current, "section": section->${sectionProjection}, order
 }`;
-const recentArticlesQuery = groq`*[_type == "article" && !(_id match "seed-*") && language != "hi" && defined(section->slug.current) && coalesce(publishedAt, _createdAt) >= $since] | order(coalesce(publishedAt, _createdAt) desc)[0...500] {
+const recentArticlesQuery = groq`*[_type == "article" && !(_id match "seed-*") && defined(slug.current) && defined(title) && defined(section->slug.current) && dateTime(publishedAt) >= dateTime($since) && dateTime(publishedAt) <= dateTime(now())] | order(publishedAt desc)[0...1000] {
   title,
   "slug": slug.current,
   "sectionSlug": section->slug.current,
-  "publishedAt": coalesce(publishedAt, _createdAt)
+  publishedAt,
+  language
 }`;
 
 export function decodeRouteSegment(value: string) {
@@ -389,6 +390,7 @@ export async function getVideoBySlug(slug: string) {
 
 export async function getSubSectionBySlug(sectionSlug: string, subSectionSlug: string) {
   const decodedSubSectionSlug = decodeRouteSegment(subSectionSlug);
+  if (/\s/.test(decodedSubSectionSlug)) return null;
   const subSection = await sanityFetch<SubSection>(subSectionBySlugQuery, {
     slug: decodedSubSectionSlug,
     sectionSlug,
@@ -446,15 +448,17 @@ export async function getSubSectionsBySection(sectionSlug: string): Promise<SubS
       }`,
       { sectionSlug }
     );
-    if (result?.length) return result;
+    if (result) return result.filter((item) => item.slug && !/\s/.test(item.slug));
+    return [];
   }
-  return getMockSubSectionsBySection(sectionSlug);
+  return devMock(() => getMockSubSectionsBySection(sectionSlug), []);
 }
 
 export async function getHindiArticlesBySection(
   sectionSlug: string,
   subSectionSlug?: string,
-  limit = 24
+  limit = 24,
+  offset = 0
 ): Promise<Article[]> {
   const subFilter = subSectionSlug
     ? ` && subSection->slug.current == "${subSectionSlug}"`
@@ -462,8 +466,8 @@ export async function getHindiArticlesBySection(
   if (hasSanityConfig) {
     const articles = await sanityFetch<SanityArticle[]>(
       groq`*[_type == "article" && !(_id match "seed-*") && language == "hi" && section->slug.current == $sectionSlug${subFilter}]
-           | order(publishedAt desc) [0...$limit] ${articleListProjection}`,
-      { sectionSlug, limit }
+           | order(publishedAt desc) [$offset...$end] ${articleListProjection}`,
+      { sectionSlug, offset, end: offset + limit }
     );
     const normalized = normalizeArticles(articles);
     return normalized ?? [];
@@ -472,7 +476,7 @@ export async function getHindiArticlesBySection(
   if (subSectionSlug) {
     result = result.filter((a) => a.subSection?.slug === subSectionSlug);
   }
-  return result.slice(0, limit);
+  return result.slice(offset, offset + limit);
 }
 
 export async function getArticlesBySubSection(
@@ -512,6 +516,7 @@ export type NewsSitemapArticle = {
   slug: string;
   sectionSlug: string;
   publishedAt: string;
+  language?: 'en' | 'hi';
 };
 
 /** Articles published within the last `hoursBack` hours, for the Google News sitemap. */
@@ -531,5 +536,6 @@ export async function getRecentArticlesForNewsSitemap(hoursBack = 48): Promise<N
       slug: a.slug,
       sectionSlug: a.section.slug,
       publishedAt: a.publishedAt,
+      language: a.language,
     }));
 }

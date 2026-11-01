@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: 'हिंदी समाचार | Diarch News',
   description: 'भारत और दुनिया की ताज़ा खबरें हिंदी में। राजनीति, खेल, मनोरंजन, व्यापार और टेक्नोलॉजी समाचार।',
   alternates: { canonical: '/', languages: { 'en-IN': '/english', 'hi-IN': '/', 'x-default': '/' } },
-  openGraph: { title: 'हिंदी समाचार | Diarch News', description: 'भारत और दुनिया की ताज़ा खबरें हिंदी में।' },
+  openGraph: { title: 'हिंदी समाचार | Diarch News', description: 'भारत और दुनिया की ताज़ा खबरें हिंदी में।', url: '/', locale: 'hi_IN', siteName: 'Diarch News', type: 'website' },
 };
 
 export default async function HindiHomePage() {
