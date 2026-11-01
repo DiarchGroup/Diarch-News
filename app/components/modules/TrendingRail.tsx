@@ -8,6 +8,8 @@ interface TrendingRailProps {
 }
 
 export default function TrendingRail({ topics, title = 'Trending Now' }: TrendingRailProps) {
+  if (topics.length === 0) return null;
+
   return (
     <section className="py-4" aria-label="Trending topics">
       <div className="flex items-center gap-3 mb-3">

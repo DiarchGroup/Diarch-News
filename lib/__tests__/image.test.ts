@@ -20,14 +20,14 @@ jest.mock('@/lib/sanity', () => ({
 }));
 
 describe('Image Utility Functions', () => {
-  it('should return mock image url if no sanity image is provided for article', () => {
+  it('should use the brand image if no sanity image is provided for article', () => {
     const mockArticle = {
       _id: 'test-id',
       heroImage: null,
     } as unknown as Article;
     
     const url = getArticleImageUrl(mockArticle, 800, 500);
-    expect(url).toContain('picsum.photos');
+    expect(url).toBe('/diarch-news-logo.png');
   });
 
   it('should return sanity image url if valid sanity image is provided for article', () => {
@@ -44,13 +44,13 @@ describe('Image Utility Functions', () => {
     expect(url).toBe('https://cdn.sanity.io/images/mock/image-123');
   });
 
-  it('should return mock image url for video if no thumbnail is provided', () => {
+  it('should use the brand image for video if no thumbnail is provided', () => {
     const mockVideo = {
       _id: 'vid-id',
       thumbnail: null,
     } as unknown as Video;
 
     const url = getVideoImageUrl(mockVideo, 480, 270);
-    expect(url).toContain('picsum.photos');
+    expect(url).toBe('/diarch-news-logo.png');
   });
 });

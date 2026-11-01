@@ -78,7 +78,7 @@ const articleListProjection = `{
     "section": section->${sectionProjection},
     order
   },
-  "topics": topics[]->${topicProjection},
+  "topics": (topics[]->)[!(_id match "seed-*")]${topicProjection},
   "edition": edition->{
     _id,
     _type,
@@ -116,7 +116,7 @@ const videoProjection = `{
   embedUrl,
   duration,
   "section": section->${sectionProjection},
-  "topics": topics[]->${topicProjection},
+  "topics": (topics[]->)[!(_id match "seed-*")]${topicProjection},
   publishedAt,
   description
 }`;
@@ -132,8 +132,8 @@ const editionProjection = `{
 const sectionsQuery = groq`*[_type == "section"] | order(order asc, name asc) ${sectionProjection}`;
 const editionsQuery = groq`*[_type == "edition"] | order(order asc, city asc) ${editionProjection}`;
 const editionBySlugQuery = groq`*[_type == "edition" && slug.current == $slug][0] ${editionProjection}`;
-const topicsQuery = groq`*[_type == "topic"] | order(name asc) ${topicProjection}`;
-const trendingTopicsQuery = groq`*[_type == "topic" && isTrending == true] | order(name asc) ${topicProjection}`;
+const topicsQuery = groq`*[_type == "topic" && !(_id match "seed-*")] | order(name asc) ${topicProjection}`;
+const trendingTopicsQuery = groq`*[_type == "topic" && !(_id match "seed-*") && isTrending == true] | order(name asc) ${topicProjection}`;
 const homepageArticlesQuery = groq`*[_type == "article" && !(_id match "seed-*") && language != "hi"] | order(coalesce(publishedAt, _createdAt) desc)[0...24] ${articleListProjection}`;
 const videosQuery = groq`*[_type == "video"] | order(coalesce(publishedAt, _createdAt) desc)[0...6] ${videoProjection}`;
 const articleBySlugQuery = groq`*[_type == "article" && !(_id match "seed-*") && slug.current == $slug][0] ${articleProjection}`;
@@ -144,19 +144,19 @@ const relatedArticlesQuery = groq`*[
   slug.current != $slug &&
   (
     section->slug.current == $sectionSlug ||
-    count((topics[]->slug.current)[@ in $topicSlugs]) > 0
+    count(((topics[]->)[!(_id match "seed-*")].slug.current)[@ in $topicSlugs]) > 0
   )
 ] | order(coalesce(publishedAt, _createdAt) desc)[0...$count] ${articleListProjection}`;
 const sectionBySlugQuery = groq`*[_type == "section" && slug.current == $slug][0] ${sectionProjection}`;
 const articlesBySectionQuery = groq`*[_type == "article" && !(_id match "seed-*") && language != "hi" && section->slug.current == $slug] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleListProjection}`;
-const topicBySlugQuery = groq`*[_type == "topic" && slug.current == $slug][0] ${topicProjection}`;
-const articlesByTopicQuery = groq`*[_type == "article" && !(_id match "seed-*") && language != "hi" && $slug in topics[]->slug.current] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleListProjection}`;
+const topicBySlugQuery = groq`*[_type == "topic" && !(_id match "seed-*") && slug.current == $slug][0] ${topicProjection}`;
+const articlesByTopicQuery = groq`*[_type == "article" && !(_id match "seed-*") && language != "hi" && $slug in (topics[]->)[!(_id match "seed-*")].slug.current] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleListProjection}`;
 const searchArticlesQuery = groq`*[
   _type == "article" && !(_id match "seed-*") && language != "hi" && (
     title match $term ||
     excerpt match $term ||
     section->name match $term ||
-    count(topics[]->[name match $term]) > 0
+    count((topics[]->)[!(_id match "seed-*") && name match $term]) > 0
   )
 ] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleListProjection}`;
 // $hindi: true → Hindi headlines, false → everything not tagged Hindi
@@ -226,10 +226,6 @@ function normalizeArticles(articles: SanityArticle[] | null | undefined): Articl
     .filter((article): article is Article => Boolean(article));
 }
 
-function hasTopics(value: Topic[] | null): value is Topic[] {
-  return Array.isArray(value) && value.length > 0;
-}
-
 function hasSections(value: Section[] | null): value is Section[] {
   return Array.isArray(value) && value.length > 0;
 }
@@ -261,7 +257,7 @@ export async function getHomepageData() {
   return {
     articles: normalizedArticles ?? devMock(() => mockArticles, []),
     sections: hasSections(sections) ? sections : mockSections,
-    trendingTopics: hasTopics(topics) ? topics : getMockTrendingTopics(),
+    trendingTopics: topics ?? devMock(() => getMockTrendingTopics(), []),
     videos: videos ?? devMock(() => mockVideos, []),
   };
 }
@@ -273,12 +269,12 @@ export async function getAllSections() {
 
 export async function getAllTopics() {
   const topics = await sanityFetch<Topic[]>(topicsQuery);
-  return hasTopics(topics) ? topics : mockTopics;
+  return topics ?? devMock(() => mockTopics, []);
 }
 
 export async function getTrendingTopics() {
   const topics = await sanityFetch<Topic[]>(trendingTopicsQuery);
-  return hasTopics(topics) ? topics : getMockTrendingTopics();
+  return topics ?? devMock(() => getMockTrendingTopics(), []);
 }
 
 export async function getSectionBySlug(slug: string) {
@@ -316,7 +312,7 @@ export async function getRelatedArticles(article: Article, count = 4) {
 
 export async function getTopicBySlug(slug: string) {
   const topic = await sanityFetch<Topic>(topicBySlugQuery, { slug });
-  return topic ?? mockTopics.find((item) => item.slug === slug) ?? null;
+  return topic ?? devMock(() => mockTopics.find((item) => item.slug === slug) ?? null, null);
 }
 
 export async function getArticlesByTopic(slug: string, limit = 24) {

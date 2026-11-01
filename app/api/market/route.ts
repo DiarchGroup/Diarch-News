@@ -94,16 +94,6 @@ async function fetchGoldIndia(usdInrPromise: ReturnType<typeof fetchUsdInr>): Pr
   }
 }
 
-// Hardcoded fallbacks based on latest known values (May 2026)
-const FALLBACK_DATA: MarketDataItem[] = [
-  { name: 'NIFTY 50', symbol: '', value: 23719.30, changeAmount: 124.50, changePercent: 0.53 },
-  { name: 'SENSEX', symbol: '', value: 75415.35, changeAmount: 358.40, changePercent: 0.48 },
-  { name: 'NIFTY BANK', symbol: '', value: 49245.80, changeAmount: -88.30, changePercent: -0.18 },
-  { name: 'GOLD (24K/10g)', symbol: '₹', value: 159060, changeAmount: -210, changePercent: -0.13 },
-  { name: 'BITCOIN', symbol: '$', value: 77000, changeAmount: 1450, changePercent: 1.92 },
-  { name: 'USD/INR', symbol: '₹', value: 95.72, changeAmount: 0.04, changePercent: 0.04 },
-];
-
 async function fetchAllMarketData(): Promise<{ data: MarketDataItem[]; complete: boolean }> {
   const usdInrPromise = fetchUsdInr();
   const [nifty, sensex, niftyBank, gold, btc, usdInr] = await Promise.all([
@@ -121,7 +111,6 @@ async function fetchAllMarketData(): Promise<{ data: MarketDataItem[]; complete:
     name: string,
     symbol: string,
     fetched: { price: number; change: number; changePercent: number } | null,
-    fallbackIndex: number,
   ) => {
     if (fetched && fetched.price > 0) {
       results.push({
@@ -131,17 +120,15 @@ async function fetchAllMarketData(): Promise<{ data: MarketDataItem[]; complete:
         changeAmount: Number(fetched.change.toFixed(2)),
         changePercent: Number(fetched.changePercent.toFixed(2)),
       });
-    } else {
-      results.push(FALLBACK_DATA[fallbackIndex]);
     }
   };
 
-  push('NIFTY 50', '', nifty, 0);
-  push('SENSEX', '', sensex, 1);
-  push('NIFTY BANK', '', niftyBank, 2);
-  push('GOLD (24K/10g)', '₹', gold, 3);
-  push('BITCOIN', '$', btc, 4);
-  push('USD/INR', '₹', usdInr, 5);
+  push('NIFTY 50', '', nifty);
+  push('SENSEX', '', sensex);
+  push('NIFTY BANK', '', niftyBank);
+  push('GOLD (24K/10g)', '₹', gold);
+  push('BITCOIN', '$', btc);
+  push('USD/INR', '₹', usdInr);
 
   return { data: results, complete: [nifty, sensex, niftyBank, gold, btc, usdInr].every(item => item && item.price > 0) };
 }
@@ -162,7 +149,6 @@ export async function GET() {
     }
     return NextResponse.json({ data, cached: false, updatedAt: new Date(now).toISOString() }, complete ? { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=180' } } : undefined);
   } catch {
-    // If everything fails, return fallback
-    return NextResponse.json({ data: cachedData ?? FALLBACK_DATA, cached: true, updatedAt: new Date(cacheTimestamp || now).toISOString() });
+    return NextResponse.json({ data: [], cached: false, updatedAt: null }, { status: 503 });
   }
 }

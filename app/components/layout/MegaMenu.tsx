@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { RefObject, useEffect, useRef, useState } from 'react';
-import { FiX, FiMapPin, FiTrendingUp } from 'react-icons/fi';
-import { editions, getTrendingTopics } from '@/lib/mock-data';
+import { FiX, FiMapPin } from 'react-icons/fi';
+import { editions } from '@/lib/mock-data';
 
 interface MegaMenuProps {
   isOpen: boolean;
@@ -137,8 +137,6 @@ export default function MegaMenu({ isOpen, onClose, triggerRef, headerRef, isHin
 
   if (!isOpen) return null;
 
-  const trendingTopics = getTrendingTopics().slice(0, 4);
-
   return (
     <>
       {/* Dimming and blurring page overlay */}
@@ -240,28 +238,7 @@ export default function MegaMenu({ isOpen, onClose, triggerRef, headerRef, isHin
               })}
             </div>
 
-            {/* Trending Sidebar (Span 2 columns on Large Screens) */}
-            <div className="lg:col-span-2 border-t lg:border-t-0 lg:border-l border-[var(--color-border)] pt-6 lg:pt-0 lg:pl-6 flex flex-col justify-between">
-              {/* Trending Topics badge cloud */}
-              <div>
-                <div className="flex items-center gap-1.5 mb-3 text-[var(--color-brand-gold)] font-bold text-xs uppercase tracking-wider">
-                  <FiTrendingUp className="w-3.5 h-3.5" />
-                  <span>{isHindi ? 'ट्रेंडिंग टॉपिक्स' : 'Trending Now'}</span>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {trendingTopics.map((topic) => (
-                    <Link
-                      key={topic._id}
-                      href={isHindi ? `/hindi/topic/${topic.slug}` : `/topic/${topic.slug}`}
-                      className="text-[11px] px-2.5 py-1 bg-[var(--color-surface-alt)] dark:bg-slate-800 hover:bg-[var(--color-brand-gold)] hover:text-slate-900 dark:hover:text-slate-900 rounded-md font-semibold text-[var(--color-text-secondary)] transition-all duration-200"
-                      onClick={onClose}
-                    >
-                      #{isHindi ? (topic.name === 'Union Budget 2026' ? 'बजट 2026' : topic.name === 'IPL 2026' ? 'आईपीएल 2026' : topic.name === 'AI Revolution' ? 'एआई क्रांति' : topic.name) : topic.name}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            </div>
+
           </div>
         </div>
       </div>

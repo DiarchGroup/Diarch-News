@@ -3,7 +3,6 @@
 import { useEffect, useRef } from 'react';
 import { FiSearch, FiX, FiArrowRight } from 'react-icons/fi';
 import Link from 'next/link';
-import { getTrendingTopics } from '@/lib/mock-data';
 
 interface SearchOverlayProps {
   isOpen: boolean;
@@ -12,7 +11,6 @@ interface SearchOverlayProps {
 
 export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const trendingTopics = getTrendingTopics();
 
   useEffect(() => {
     if (isOpen) {
@@ -44,7 +42,7 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-labelledby="search-dialog-title"
+      aria-label="Search"
     >
       <div
         className="w-full max-w-2xl mx-4 bg-white rounded-2xl shadow-[var(--shadow-overlay)] overflow-hidden"
@@ -67,26 +65,6 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
           >
             <FiX className="w-5 h-5 text-[var(--color-text-tertiary)]" />
           </button>
-        </div>
-
-        {/* Trending topics */}
-        <div className="px-5 py-4">
-          <h3 id="search-dialog-title" className="headline-section text-[var(--color-text-tertiary)] mb-3">
-            Trending Searches
-          </h3>
-          <div className="flex flex-wrap gap-2">
-            {trendingTopics.map((topic) => (
-              <Link
-                key={topic._id}
-                href={`/topic/${topic.slug}`}
-                className="chip flex items-center gap-1.5"
-                onClick={onClose}
-              >
-                {topic.name}
-                <FiArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-              </Link>
-            ))}
-          </div>
         </div>
 
         {/* Quick links */}

@@ -5,7 +5,7 @@ import {
   getArticlesByTopic, getSearchArticles, getBreakingNewsHeadlines,
   getRecentArticlesForNewsSitemap, getHindiArticles, getHindiArticleBySlug,
   getHindiArticlesBySection, getArticlesBySubSection, getSectionBreakingNews,
-  getRelatedArticles,
+  getRelatedArticles, getTrendingTopics, getTopicBySlug,
 } from '../content';
 
 jest.mock('../sanity', () => ({ hasSanityConfig: true, sanityClient: { fetch: jest.fn() } }));
@@ -14,13 +14,14 @@ const now = new Date();
 const recent = new Date(now.getTime() - 60_000).toISOString();
 const old = new Date(now.getTime() - 48 * 3600_000).toISOString();
 const section = { _id: 'section', _type: 'section', slug: { current: 'india' } };
-const topic = { _id: 'topic', _type: 'topic', slug: { current: 'news' } };
+const topic = { _id: 'topic', _type: 'topic', name: 'News', isTrending: true, slug: { current: 'news' } };
+const seedTopic = { _id: 'seed-topic-demo', _type: 'topic', name: 'Demo', isTrending: true, slug: { current: 'demo' } };
 const article = (id: string, language: string | undefined, publishedAt = recent) => ({
   _id: id, _type: 'article', title: 'News', slug: { current: id }, language, publishedAt,
   isBreaking: true, section: { _ref: 'section', _type: 'reference' },
-  topics: [{ _ref: 'topic', _type: 'reference' }],
+  topics: [{ _ref: 'topic', _type: 'reference' }, { _ref: 'seed-topic-demo', _type: 'reference' }],
 });
-const docs = [section, topic, article('real-en', 'en'), article('legacy', undefined),
+const docs = [section, topic, seedTopic, article('real-en', 'en'), article('legacy', undefined),
   article('real-hi', 'hi'), article('old-en', 'en', old), article('seed-article-1', 'en')];
 const fetchContent = sanityClient!.fetch as jest.Mock;
 
@@ -37,6 +38,9 @@ it('keeps real and untagged English articles while excluding seed and Hindi stor
   expect(await getArticleBySlug('seed-article-1')).toBeNull();
   expect(await getArticleById('seed-article-1')).toBeNull();
   expect((await getArticleBySlug('real-en'))?._id).toBe('real-en');
+  expect((await getArticleBySlug('real-en'))?.topics.map(t => t._id)).toEqual(['topic']);
+  expect((await getTrendingTopics()).map(t => t._id)).toEqual(['topic']);
+  expect(await getTopicBySlug('demo')).toBeNull();
   for (const results of [await getArticlesBySection('india'), await getArticlesByTopic('news'),
     await getSearchArticles('News'), await getArticlesBySubSection('india', 'none'),
     await getRelatedArticles(home.articles[0])]) {

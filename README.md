@@ -2,15 +2,15 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Data Source
 
-Local development uses mock data when Sanity is not configured. Production shows no sample articles if Sanity is disabled, misconfigured, empty, or unavailable.
+Local development uses mock data when Sanity is not configured. Production defaults to Sanity project `t0lc5p3t` and dataset `production`; it shows no sample articles if Sanity is disabled, misconfigured, empty, or unavailable.
 
-To use Sanity-backed content, set:
+To explicitly enable Sanity-backed content, set:
 
 ```bash
 NEXT_PUBLIC_USE_SANITY=true
 ```
 
-Set `NEXT_PUBLIC_SANITY_PROJECT_ID=t0lc5p3t` and set `NEXT_PUBLIC_SANITY_DATASET` explicitly to the intended dataset. The Studio and seed/CLI scripts have different legacy project defaults, so do not rely on those defaults. The site reads the published perspective from the Sanity API with a 60-second cache. Articles whose IDs start with `seed-` are excluded, and breaking articles must be published within the past 24 hours.
+Optional `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` overrides must match the intended Studio dataset. Setting `NEXT_PUBLIC_USE_SANITY=false` explicitly disables site content. The Sanity CLI requires an explicit project ID; seed scripts retain separate legacy defaults and must not be run against production. The site reads the published perspective from the Sanity API with a 60-second cache. Articles whose IDs start with `seed-` are excluded, and breaking articles must be published within the past 24 hours.
 
 ## Getting Started
 
