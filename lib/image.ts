@@ -1,5 +1,4 @@
 import type { Article, PromoCard, SanityImage, Video } from '@/types/content';
-import { getMockImageUrl } from '@/lib/mock-data';
 import { urlForImage } from '@/lib/sanity';
 
 function isValidSanityAssetRef(image: SanityImage | null | undefined) {
@@ -25,17 +24,17 @@ function getSanityImageUrl(
 }
 
 export function getArticleImageUrl(article: Article, width = 800, height = 500) {
-  return getSanityImageUrl(article.heroImage, width, height) ?? getMockImageUrl(article._id, width, height);
+  return getSanityImageUrl(article.heroImage, width, height) ?? '/diarch-news-logo.png';
 }
 
 export function getVideoImageUrl(video: Video, width = 480, height = 270) {
-  return getSanityImageUrl(video.thumbnail, width, height) ?? getMockImageUrl(video._id, width, height);
+  return getSanityImageUrl(video.thumbnail, width, height) ?? '/diarch-news-logo.png';
 }
 
 export function getPromoImageUrl(promo: PromoCard, width = 600, height = 400) {
-  return getSanityImageUrl(promo.image, width, height) ?? getMockImageUrl(promo._id, width, height);
+  return getSanityImageUrl(promo.image, width, height) ?? '/diarch-news-logo.png';
 }
 
 export function getOpenGraphImageUrl(article: Article, width = 1200, height = 630) {
-  return getSanityImageUrl(article.ogImage || article.heroImage, width, height) ?? getMockImageUrl(article._id, width, height);
+  return getSanityImageUrl(article.ogImage || article.heroImage, width, height) ?? '/diarch-news-logo.png';
 }

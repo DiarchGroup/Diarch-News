@@ -78,7 +78,7 @@ const articleListProjection = `{
     "section": section->${sectionProjection},
     order
   },
-  "topics": topics[]->${topicProjection},
+  "topics": (topics[]->)[!(_id match "seed-*")]${topicProjection},
   "edition": edition->{
     _id,
     _type,
@@ -116,7 +116,7 @@ const videoProjection = `{
   embedUrl,
   duration,
   "section": section->${sectionProjection},
-  "topics": topics[]->${topicProjection},
+  "topics": (topics[]->)[!(_id match "seed-*")]${topicProjection},
   publishedAt,
   description
 }`;
@@ -132,42 +132,41 @@ const editionProjection = `{
 const sectionsQuery = groq`*[_type == "section"] | order(order asc, name asc) ${sectionProjection}`;
 const editionsQuery = groq`*[_type == "edition"] | order(order asc, city asc) ${editionProjection}`;
 const editionBySlugQuery = groq`*[_type == "edition" && slug.current == $slug][0] ${editionProjection}`;
-const topicsQuery = groq`*[_type == "topic"] | order(name asc) ${topicProjection}`;
-const trendingTopicsQuery = groq`*[_type == "topic" && isTrending == true] | order(name asc) ${topicProjection}`;
-const homepageArticlesQuery = groq`*[_type == "article" && language != "hi"] | order(coalesce(publishedAt, _createdAt) desc)[0...24] ${articleListProjection}`;
+const topicsQuery = groq`*[_type == "topic" && !(_id match "seed-*")] | order(name asc) ${topicProjection}`;
+const trendingTopicsQuery = groq`*[_type == "topic" && !(_id match "seed-*") && isTrending == true] | order(name asc) ${topicProjection}`;
+const homepageArticlesQuery = groq`*[_type == "article" && !(_id match "seed-*") && language != "hi"] | order(coalesce(publishedAt, _createdAt) desc)[0...24] ${articleListProjection}`;
 const videosQuery = groq`*[_type == "video"] | order(coalesce(publishedAt, _createdAt) desc)[0...6] ${videoProjection}`;
-const articleBySlugQuery = groq`*[_type == "article" && slug.current == $slug][0] ${articleProjection}`;
-const articleByIdQuery = groq`*[_type == "article" && _id == $id][0] ${articleProjection}`;
+const articleBySlugQuery = groq`*[_type == "article" && !(_id match "seed-*") && slug.current == $slug][0] ${articleProjection}`;
+const articleByIdQuery = groq`*[_type == "article" && !(_id match "seed-*") && _id == $id][0] ${articleProjection}`;
 const relatedArticlesQuery = groq`*[
-  _type == "article" &&
+  _type == "article" && !(_id match "seed-*") &&
   language != "hi" &&
   slug.current != $slug &&
   (
     section->slug.current == $sectionSlug ||
-    count((topics[]->slug.current)[@ in $topicSlugs]) > 0
+    count(((topics[]->)[!(_id match "seed-*")].slug.current)[@ in $topicSlugs]) > 0
   )
 ] | order(coalesce(publishedAt, _createdAt) desc)[0...$count] ${articleListProjection}`;
 const sectionBySlugQuery = groq`*[_type == "section" && slug.current == $slug][0] ${sectionProjection}`;
-const articlesBySectionQuery = groq`*[_type == "article" && language != "hi" && section->slug.current == $slug] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleListProjection}`;
-const topicBySlugQuery = groq`*[_type == "topic" && slug.current == $slug][0] ${topicProjection}`;
-const articlesByTopicQuery = groq`*[_type == "article" && language != "hi" && $slug in topics[]->slug.current] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleListProjection}`;
+const articlesBySectionQuery = groq`*[_type == "article" && !(_id match "seed-*") && language != "hi" && section->slug.current == $slug] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleListProjection}`;
+const topicBySlugQuery = groq`*[_type == "topic" && !(_id match "seed-*") && slug.current == $slug][0] ${topicProjection}`;
+const articlesByTopicQuery = groq`*[_type == "article" && !(_id match "seed-*") && language != "hi" && $slug in (topics[]->)[!(_id match "seed-*")].slug.current] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleListProjection}`;
 const searchArticlesQuery = groq`*[
-  _type == "article" && language != "hi" && (
+  _type == "article" && !(_id match "seed-*") && language != "hi" && (
     title match $term ||
     excerpt match $term ||
     section->name match $term ||
-    count(topics[]->[name match $term]) > 0
+    count((topics[]->)[!(_id match "seed-*") && name match $term]) > 0
   )
 ] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleListProjection}`;
 // $hindi: true → Hindi headlines, false → everything not tagged Hindi
-const breakingNewsQuery = groq`*[_type == "article" && isBreaking == true && (language == "hi") == $hindi] | order(coalesce(publishedAt, _createdAt) desc)[0...4] { title }`;
-const latestHeadlinesQuery = groq`*[_type == "article" && (language == "hi") == $hindi] | order(coalesce(publishedAt, _createdAt) desc)[0...4] { title }`;
+const breakingNewsQuery = groq`*[_type == "article" && !(_id match "seed-*") && isBreaking == true && dateTime(publishedAt) >= dateTime(now()) - 86400 && dateTime(publishedAt) <= dateTime(now()) && (language == "hi") == $hindi] | order(coalesce(publishedAt, _createdAt) desc)[0...4] { title }`;
 const videoBySlugQuery = groq`*[_type == "video" && slug.current == $slug][0] ${videoProjection}`;
 const allVideosQuery = groq`*[_type == "video"] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${videoProjection}`;
 const subSectionBySlugQuery = groq`*[_type == "subSection" && slug.current == $slug && section->slug.current == $sectionSlug][0] {
   _id, _type, name, hindiName, "slug": slug.current, "section": section->${sectionProjection}, order
 }`;
-const recentArticlesQuery = groq`*[_type == "article" && language != "hi" && defined(section->slug.current) && coalesce(publishedAt, _createdAt) >= $since] | order(coalesce(publishedAt, _createdAt) desc)[0...500] {
+const recentArticlesQuery = groq`*[_type == "article" && !(_id match "seed-*") && language != "hi" && defined(section->slug.current) && coalesce(publishedAt, _createdAt) >= $since] | order(coalesce(publishedAt, _createdAt) desc)[0...500] {
   title,
   "slug": slug.current,
   "sectionSlug": section->slug.current,
@@ -202,7 +201,7 @@ async function sanityFetch<T>(query: string, params: Record<string, unknown> = {
 // Mock content is only for local dev without Sanity env. When Sanity is configured, a missing or
 // failed lookup must 404 / list nothing, never serve placeholder stories on the live site.
 function devMock<T>(mock: () => T, empty: T): T {
-  return hasSanityConfig ? empty : mock();
+  return hasSanityConfig || process.env.NODE_ENV === 'production' ? empty : mock();
 }
 
 function normalizeArticle(article: SanityArticle | null | undefined): Article | null {
@@ -225,10 +224,6 @@ function normalizeArticles(articles: SanityArticle[] | null | undefined): Articl
   return articles
     .map((article) => normalizeArticle(article))
     .filter((article): article is Article => Boolean(article));
-}
-
-function hasTopics(value: Topic[] | null): value is Topic[] {
-  return Array.isArray(value) && value.length > 0;
 }
 
 function hasSections(value: Section[] | null): value is Section[] {
@@ -262,7 +257,7 @@ export async function getHomepageData() {
   return {
     articles: normalizedArticles ?? devMock(() => mockArticles, []),
     sections: hasSections(sections) ? sections : mockSections,
-    trendingTopics: hasTopics(topics) ? topics : getMockTrendingTopics(),
+    trendingTopics: topics ?? devMock(() => getMockTrendingTopics(), []),
     videos: videos ?? devMock(() => mockVideos, []),
   };
 }
@@ -274,12 +269,12 @@ export async function getAllSections() {
 
 export async function getAllTopics() {
   const topics = await sanityFetch<Topic[]>(topicsQuery);
-  return hasTopics(topics) ? topics : mockTopics;
+  return topics ?? devMock(() => mockTopics, []);
 }
 
 export async function getTrendingTopics() {
   const topics = await sanityFetch<Topic[]>(trendingTopicsQuery);
-  return hasTopics(topics) ? topics : getMockTrendingTopics();
+  return topics ?? devMock(() => getMockTrendingTopics(), []);
 }
 
 export async function getSectionBySlug(slug: string) {
@@ -317,7 +312,7 @@ export async function getRelatedArticles(article: Article, count = 4) {
 
 export async function getTopicBySlug(slug: string) {
   const topic = await sanityFetch<Topic>(topicBySlugQuery, { slug });
-  return topic ?? mockTopics.find((item) => item.slug === slug) ?? null;
+  return topic ?? devMock(() => mockTopics.find((item) => item.slug === slug) ?? null, null);
 }
 
 export async function getArticlesByTopic(slug: string, limit = 24) {
@@ -351,7 +346,7 @@ export async function getSearchArticles(query: string, limit = 30) {
     return normalizedArticles;
   }
 
-  if (hasSanityConfig) {
+  if (hasSanityConfig || process.env.NODE_ENV === 'production') {
     return [];
   }
 
@@ -395,10 +390,7 @@ export async function getSubSectionBySlug(sectionSlug: string, subSectionSlug: s
 const FALLBACK_HEADLINES: string[] = [];
 
 export async function getBreakingNewsHeadlines(hindi = false): Promise<string[]> {
-  let articles = await sanityFetch<{ title: string }[]>(breakingNewsQuery, { hindi });
-  if (!articles || articles.length === 0) {
-    articles = await sanityFetch<{ title: string }[]>(latestHeadlinesQuery, { hindi });
-  }
+  const articles = await sanityFetch<{ title: string }[]>(breakingNewsQuery, { hindi });
   if (!articles || articles.length === 0) return FALLBACK_HEADLINES;
   return articles.map((a) => a.title);
 }
@@ -409,13 +401,13 @@ export async function getHindiArticles(limit = 24, category?: string): Promise<A
       ? ` && hindiCategory == "${category}"`
       : '';
     const sanityArticles = await sanityFetch<SanityArticle[]>(
-      groq`*[_type == "article" && language == "hi"${categoryFilter}] | order(publishedAt desc) [0...$limit] ${articleListProjection}`,
+      groq`*[_type == "article" && !(_id match "seed-*") && language == "hi"${categoryFilter}] | order(publishedAt desc) [0...$limit] ${articleListProjection}`,
       { limit }
     );
     const normalized = normalizeArticles(sanityArticles);
     return normalized ?? [];
   }
-  let articles = mockHindiArticles;
+  let articles = devMock(() => mockHindiArticles, []);
   if (category && category !== 'all') {
     articles = articles.filter((a) => a.hindiCategory === category);
   }
@@ -426,12 +418,12 @@ export async function getHindiArticleBySlug(slug: string): Promise<Article | nul
   const decodedSlug = decodeRouteSegment(slug);
   if (hasSanityConfig) {
     const article = await sanityFetch<SanityArticle>(
-      groq`*[_type == "article" && language == "hi" && (slug.current == $slug || $slug in legacySlugs)][0] ${articleProjection}`,
+      groq`*[_type == "article" && !(_id match "seed-*") && language == "hi" && (slug.current == $slug || $slug in legacySlugs)][0] ${articleProjection}`,
       { slug: decodedSlug }
     );
     return normalizeArticle(article);
   }
-  return mockHindiArticles.find((a) => a.slug === decodedSlug) ?? null;
+  return devMock(() => mockHindiArticles.find((a) => a.slug === decodedSlug) ?? null, null);
 }
 
 export async function getSubSectionsBySection(sectionSlug: string): Promise<SubSection[]> {
@@ -457,14 +449,14 @@ export async function getHindiArticlesBySection(
     : '';
   if (hasSanityConfig) {
     const articles = await sanityFetch<SanityArticle[]>(
-      groq`*[_type == "article" && language == "hi" && section->slug.current == $sectionSlug${subFilter}]
+      groq`*[_type == "article" && !(_id match "seed-*") && language == "hi" && section->slug.current == $sectionSlug${subFilter}]
            | order(publishedAt desc) [0...$limit] ${articleListProjection}`,
       { sectionSlug, limit }
     );
     const normalized = normalizeArticles(articles);
     return normalized ?? [];
   }
-  let result = mockHindiArticles.filter((a) => a.section?.slug === sectionSlug);
+  let result = devMock(() => mockHindiArticles.filter((a) => a.section?.slug === sectionSlug), []);
   if (subSectionSlug) {
     result = result.filter((a) => a.subSection?.slug === subSectionSlug);
   }
@@ -478,22 +470,22 @@ export async function getArticlesBySubSection(
 ): Promise<Article[]> {
   if (hasSanityConfig) {
     const articles = await sanityFetch<SanityArticle[]>(
-      groq`*[_type == "article" && language != "hi" && section->slug.current == $sectionSlug && subSection->slug.current == $subSectionSlug]
+      groq`*[_type == "article" && !(_id match "seed-*") && language != "hi" && section->slug.current == $sectionSlug && subSection->slug.current == $subSectionSlug]
            | order(publishedAt desc) [0...$limit] ${articleListProjection}`,
       { sectionSlug, subSectionSlug, limit }
     );
     const normalized = normalizeArticles(articles);
     return normalized ?? [];
   }
-  return mockArticles
+  return devMock(() => mockArticles
     .filter((a) => a.section?.slug === sectionSlug && a.subSection?.slug === subSectionSlug)
-    .slice(0, limit);
+    .slice(0, limit), []);
 }
 
 export async function getSectionBreakingNews(sectionSlug: string): Promise<Article[]> {
   if (hasSanityConfig) {
     const articles = await sanityFetch<SanityArticle[]>(
-      groq`*[_type == "article" && language != "hi" && isBreaking == true && section->slug.current == $sectionSlug]
+      groq`*[_type == "article" && !(_id match "seed-*") && language != "hi" && isBreaking == true && dateTime(publishedAt) >= dateTime(now()) - 86400 && dateTime(publishedAt) <= dateTime(now()) && section->slug.current == $sectionSlug]
            | order(publishedAt desc) [0...5] ${articleListProjection}`,
       { sectionSlug }
     );
@@ -515,7 +507,7 @@ export async function getRecentArticlesForNewsSitemap(hoursBack = 48): Promise<N
   const since = new Date(Date.now() - hoursBack * 60 * 60 * 1000).toISOString();
 
   const articles = await sanityFetch<NewsSitemapArticle[]>(recentArticlesQuery, { since });
-  if (articles || hasSanityConfig) {
+  if (articles || hasSanityConfig || process.env.NODE_ENV === 'production') {
     return articles ?? [];
   }
 

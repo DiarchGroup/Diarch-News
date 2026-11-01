@@ -11,36 +11,27 @@ interface MarketItem {
   changePercent: number;
 }
 
-// Fallback data shown while the first API call is loading
-const INITIAL_DATA: MarketItem[] = [
-  { name: 'NIFTY 50', symbol: '', value: 23719.30, changeAmount: 124.50, changePercent: 0.53 },
-  { name: 'SENSEX', symbol: '', value: 75415.35, changeAmount: 358.40, changePercent: 0.48 },
-  { name: 'NIFTY BANK', symbol: '', value: 49245.80, changeAmount: -88.30, changePercent: -0.18 },
-  { name: 'GOLD (24K/10g)', symbol: '₹', value: 159060, changeAmount: -210, changePercent: -0.13 },
-  { name: 'BITCOIN', symbol: '$', value: 77000, changeAmount: 1450, changePercent: 1.92 },
-  { name: 'USD/INR', symbol: '₹', value: 95.72, changeAmount: 0.04, changePercent: 0.04 },
-];
-
 const REFRESH_INTERVAL_MS = 3 * 60 * 1000; // Re-fetch every 3 minutes
 
 export default function MarketTicker() {
   const lastFetch = useRef(0);
-  const [marketData, setMarketData] = useState<MarketItem[]>(INITIAL_DATA);
+  const [marketData, setMarketData] = useState<MarketItem[]>([]);
   const [isLive, setIsLive] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
 
   const fetchMarketData = useCallback(async () => {
     try {
       const res = await fetch('/api/market');
-      if (!res.ok) return;
+      if (!res.ok) { setMarketData([]); setIsLive(false); return; }
       const json = await res.json();
       if (json?.data?.length) {
         setMarketData(json.data);
         setIsLive(true);
         setLastUpdated(json.updatedAt);
-      }
+      } else { setMarketData([]); setIsLive(false); }
     } catch {
-      // Silently keep showing stale / fallback data
+      setMarketData([]);
+      setIsLive(false);
     }
   }, []);
 
@@ -64,6 +55,8 @@ export default function MarketTicker() {
       ? num.toLocaleString('en-IN', { maximumFractionDigits: 0 })
       : num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   };
+
+  if (marketData.length === 0) return null;
 
   return (
     <div className="hidden md:flex flex-1 overflow-hidden h-full items-center bg-black/10 dark:bg-white/5 border-x border-white/10 mx-4 max-w-2xl relative">

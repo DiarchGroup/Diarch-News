@@ -15,7 +15,9 @@ it('shares complete data and fetches USD/INR only once', async () => {
 it('does not publicly cache incomplete fallback data and recovers', async () => {
   const fetcher = jest.spyOn(global, 'fetch').mockResolvedValue(new Response('', { status: 503 }));
   const { GET } = await import('../route');
-  expect((await GET()).headers.get('cache-control')).toBeNull();
+  const unavailable = await GET();
+  expect(unavailable.headers.get('cache-control')).toBeNull();
+  expect((await unavailable.json()).data).toEqual([]);
   fetcher.mockImplementation(async input => new Response(JSON.stringify(String(input).includes('coingecko') ? { bitcoin: { usd: 100 } } : { chart: { result: [{ meta: { regularMarketPrice: 100, chartPreviousClose: 99 } }] } })));
   expect((await GET()).headers.get('cache-control')).toContain('s-maxage=180');
 });
