@@ -219,7 +219,7 @@ export default function Header({ breakingNews = [], hindiBreakingNews = [], sect
         </div>
 
         {/* ── Breaking News Ticker ────────────────────────────────── */}
-        <div className="bg-[var(--color-brand-crimson)] text-white overflow-hidden h-7 flex items-center">
+        {(isHindi ? hindiBreakingNews : breakingNews).length > 0 && <div className="bg-[var(--color-brand-crimson)] text-white overflow-hidden h-7 flex items-center">
           <span className="bg-[var(--color-brand-crimson-dark)] px-3 py-1 text-xs font-bold tracking-wider shrink-0 flex items-center gap-1.5 h-full z-10">
             <span className="w-2 h-2 bg-white rounded-full badge-breaking" />
             {isHindi ? 'ब्रेकिंग' : 'BREAKING'}
@@ -235,7 +235,7 @@ export default function Header({ breakingNews = [], hindiBreakingNews = [], sect
               ))}
             </div>
           </div>
-        </div>
+        </div>}
 
 
         {/* ── Mobile Menu ─────────────────────────────────────────── */}
