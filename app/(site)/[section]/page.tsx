@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { getAbsoluteUrl } from '@/lib/site';
 import { notFound } from 'next/navigation';
 import { getAllSections, getArticlesBySection, getSectionBySlug, getSubSectionsBySection, getSectionBreakingNews, getTrendingTopics } from '@/lib/content';
 import StoryCard from '@/app/components/cards/StoryCard';
@@ -31,7 +32,8 @@ export async function generateMetadata({ params }: SectionPageProps): Promise<Me
     description: `Latest ${section.name.toLowerCase()} news, analysis, and updates from Diarch News. Stay informed with breaking stories and in-depth coverage.`,
     openGraph: {
       title: `${section.name} News | Diarch News`,
-      description: `Latest ${section.name.toLowerCase()} news and analysis from India's trusted source.`,
+      description: `Latest ${section.name.toLowerCase()} news, analysis, and updates from Diarch News.`,
+      url: getAbsoluteUrl(`/${section.slug}`),
     },
   };
 }

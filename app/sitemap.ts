@@ -23,7 +23,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const sectionEntries: MetadataRoute.Sitemap = sections.flatMap((section) =>
     [`/${section.slug}`, `/hindi/${section.slug}`].map((path) => ({
       url: `${baseUrl}${path}`,
-      lastModified: new Date(),
       changeFrequency: 'hourly' as const,
       priority: 0.8,
     }))
@@ -31,7 +30,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticEntries: MetadataRoute.Sitemap = ['/english', '/about', '/contact'].map((path) => ({
     url: `${baseUrl}${path}`,
-    lastModified: new Date(),
     changeFrequency: path === '/english' ? 'hourly' : 'monthly',
     priority: path === '/english' ? 0.9 : 0.5,
   }));
@@ -39,7 +37,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     {
       url: baseUrl,
-      lastModified: new Date(),
       changeFrequency: 'hourly',
       priority: 1,
     },

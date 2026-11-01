@@ -16,6 +16,7 @@ import {
 import { getArticleImageUrl, getOpenGraphImageUrl } from '@/lib/image';
 import type { Article } from '@/types/content';
 import { getAbsoluteUrl } from '@/lib/site';
+import { newsArticleJsonLd } from '@/lib/structured-data';
 import { encodeShortCode } from '@/lib/short-url';
 import Breadcrumbs from '@/app/components/layout/Breadcrumbs';
 import HindiSubNav from '@/app/components/layout/HindiSubNav';
@@ -52,15 +53,17 @@ export async function generateMetadata({ params }: HindiSlugPageProps): Promise<
 
   const imageUrl = getOpenGraphImageUrl(article, 1200, 630);
   return {
-    title: article.title,
-    description: article.excerpt,
+    title: article.seoTitle || article.title,
+    description: article.seoDescription || article.excerpt,
     authors: [{ name: article.author.name }],
     openGraph: {
       type: 'article',
+      locale: 'hi_IN',
       title: article.title,
       description: article.excerpt,
       images: [{ url: imageUrl, width: 1200, height: 630, alt: article.title }],
       publishedTime: article.publishedAt,
+      modifiedTime: article.updatedAt,
       url: getAbsoluteUrl(`/hindi/${sectionSlug}/${article.slug}`),
     },
     alternates: { canonical: getAbsoluteUrl(`/hindi/${sectionSlug}/${article.slug}`) },
@@ -149,7 +152,7 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
     const listArticles = articles.slice(7);
 
     return (
-      <div className="min-h-screen -mt-3 lg:-mt-5">
+      <div lang="hi" className="min-h-screen -mt-3 lg:-mt-5">
         <div className="bg-[var(--color-brand-crimson)] text-white">
           <div className="container-news py-4">
             <div className="flex items-center gap-3">
@@ -252,7 +255,8 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
   );
 
   return (
-    <div className="min-h-screen">
+    <div lang="hi" className="min-h-screen">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: newsArticleJsonLd(article, `/hindi/${sectionSlug}/${article.slug}`) }} />
       <div className="container-news">
         <Breadcrumbs items={[
           { label: 'हिंदी', href: '/hindi' },

@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
   getAllSections,
@@ -16,6 +17,14 @@ import TrendingRail from '@/app/components/modules/TrendingRail';
 
 interface HindiSectionPageProps {
   params: Promise<{ section: string }>;
+  searchParams: Promise<{ page?: string }>;
+}
+
+const PAGE_SIZE = 24;
+function pageNumber(value?: string): number {
+  if (!value || !/^[1-9]\d*$/.test(value)) return 1;
+  const page = Number(value);
+  return Number.isSafeInteger(page) && page <= 10000 ? page : 1;
 }
 
 export async function generateStaticParams() {
@@ -23,35 +32,41 @@ export async function generateStaticParams() {
   return sections.map((s) => ({ section: s.slug }));
 }
 
-export async function generateMetadata({ params }: HindiSectionPageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: HindiSectionPageProps): Promise<Metadata> {
   const { section: sectionSlug } = await params;
   const section = await getSectionBySlug(sectionSlug);
+  const page = pageNumber((await searchParams).page);
   if (!section) return {};
   return {
-    title: `${section.name} — हिंदी समाचार | Diarch News`,
-    alternates: { canonical: `/hindi/${section.slug}` },
-    description: `${section.name} की ताज़ा खबरें हिंदी में।`,
+    title: `${section.hindiName ?? section.name} — हिंदी समाचार`,
+    alternates: { canonical: `/hindi/${section.slug}${page > 1 ? `?page=${page}` : ""}` },
+    description: `${section.hindiName ?? section.name} की ताज़ा खबरें हिंदी में।`,
+    openGraph: { title: `${section.hindiName ?? section.name} — हिंदी समाचार | Diarch News`, description: `${section.hindiName ?? section.name} की ताज़ा खबरें हिंदी में।`, url: `/hindi/${section.slug}`, locale: 'hi_IN', siteName: 'Diarch News', type: 'website' },
   };
 }
 
-export default async function HindiSectionPage({ params }: HindiSectionPageProps) {
+export default async function HindiSectionPage({ params, searchParams }: HindiSectionPageProps) {
   const { section: sectionSlug } = await params;
 
-  const [section, articles, subSections, trendingTopics] = await Promise.all([
+  const page = pageNumber((await searchParams).page);
+  const [section, results, subSections, trendingTopics] = await Promise.all([
     getSectionBySlug(sectionSlug),
-    getHindiArticlesBySection(sectionSlug),
+    getHindiArticlesBySection(sectionSlug, undefined, PAGE_SIZE + 1, (page - 1) * PAGE_SIZE),
     getSubSectionsBySection(sectionSlug),
     getTrendingTopics(),
   ]);
 
   if (!section) notFound();
 
+  const hasNext = results.length > PAGE_SIZE;
+  const articles = results.slice(0, PAGE_SIZE);
+  if (page > 1 && articles.length === 0) notFound();
   const leadArticle = articles[0];
   const gridArticles = articles.slice(1, 7);
   const listArticles = articles.slice(7);
 
   return (
-    <div>
+    <div lang="hi">
       <div className="container-news pt-5 pb-2">
         <Breadcrumbs items={[{ label: 'हिंदी', href: '/hindi' }, { label: section.hindiName ?? section.name, href: `/hindi/${sectionSlug}` }]} />
         <div className="news-page-heading"><div><p className="news-eyebrow">हिंदी समाचार</p><h1>{section.hindiName ?? section.name}</h1></div></div>
@@ -102,6 +117,13 @@ export default async function HindiSectionPage({ params }: HindiSectionPageProps
                   </div>
                 )}
               </>
+            )}
+            {(page > 1 || hasNext) && (
+              <nav aria-label="समाचार पृष्ठ" className="flex items-center justify-between gap-4 py-4">
+                {page > 1 ? <Link href={`/hindi/${sectionSlug}${page === 2 ? '' : `?page=${page - 1}`}`} className="underline">← पिछला पृष्ठ</Link> : <span />}
+                <span>पृष्ठ {page}</span>
+                {hasNext && <Link href={`/hindi/${sectionSlug}?page=${page + 1}`} className="underline">अगला पृष्ठ →</Link>}
+              </nav>
             )}
           </div>
 

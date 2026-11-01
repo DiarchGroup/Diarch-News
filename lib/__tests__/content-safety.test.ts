@@ -5,7 +5,7 @@ import {
   getArticlesByTopic, getSearchArticles, getBreakingNewsHeadlines,
   getRecentArticlesForNewsSitemap, getHindiArticles, getHindiArticleBySlug,
   getHindiArticlesBySection, getArticlesBySubSection, getSectionBreakingNews,
-  getRelatedArticles, getTrendingTopics, getTopicBySlug, getHindiSearchArticles,
+  getRelatedArticles, getTrendingTopics, getTopicBySlug, getHindiSearchArticles, getSubSectionBySlug, getSubSectionsBySection,
 } from '../content';
 
 jest.mock('../sanity', () => ({ hasSanityConfig: true, sanityClient: { fetch: jest.fn() } }));
@@ -46,7 +46,8 @@ it('keeps real and untagged English articles while excluding seed and Hindi stor
     await getRelatedArticles(home.articles[0])]) {
     expect(results.map(a => a._id)).not.toContain('seed-article-1');
   }
-  expect((await getRecentArticlesForNewsSitemap()).map(a => a.slug)).toEqual(expect.arrayContaining(['real-en', 'legacy']));
+  expect((await getRecentArticlesForNewsSitemap()).map(a => a.slug)).toEqual(expect.arrayContaining(['real-en', 'legacy', 'real-hi']));
+  expect((await getRecentArticlesForNewsSitemap()).find(a => a.slug === 'real-hi')?.language).toBe('hi');
   expect((await getRecentArticlesForNewsSitemap()).map(a => a.slug)).not.toContain('seed-article-1');
   expect((await getHindiArticles()).map(a => a._id)).toEqual(['real-hi']);
   expect((await getHindiSearchArticles('News')).map(a => a._id)).toEqual(['real-hi']);
@@ -70,4 +71,31 @@ it('does not replace empty or failed CMS results with articles', async () => {
   expect((await getHomepageData()).articles).toEqual([]);
   expect(await getSearchArticles('News')).toEqual([]);
   warning.mockRestore();
+});
+
+
+it('does not expose malformed subsection slugs as generic pages', async () => {
+  expect(await getSubSectionBySlug('bihar', 'Biharsharif Land Investment Fraud Case')).toBeNull();
+  fetchContent.mockResolvedValue([{ slug: 'valid-slug' }, { slug: 'Bad slug' }]);
+  expect((await getSubSectionsBySection('bihar')).map(item => item.slug)).toEqual(['valid-slug']);
+});
+
+it('includes only dated, non-seed articles from the past 48 hours in the news sitemap', async () => {
+  const future = article('future', 'hi', new Date(now.getTime() + 3600_000).toISOString());
+  const missing = { ...article('missing-date', 'hi'), publishedAt: undefined };
+  fetchContent.mockImplementation(async (query, params) =>
+    (await evaluate(parse(query, { params }), { dataset: [...docs, future, missing], params, timestamp: now })).get());
+  const ids = (await getRecentArticlesForNewsSitemap()).map(item => item.slug);
+  expect(ids).toEqual(expect.arrayContaining(['real-en', 'legacy', 'real-hi']));
+  expect(ids).not.toEqual(expect.arrayContaining(['future', 'missing-date', 'seed-article-1', 'old-en']));
+  for (const id of ['future', 'missing-date', 'seed-article-1', 'old-en']) expect(ids).not.toContain(id);
+});
+
+it('paginates Hindi section articles without repeating earlier pages', async () => {
+  const extra = [article('hi-first', 'hi', new Date(now.getTime() - 1000).toISOString()),
+    article('hi-second', 'hi', new Date(now.getTime() - 2000).toISOString())];
+  fetchContent.mockImplementation(async (query, params) =>
+    (await evaluate(parse(query, { params }), { dataset: [...docs, ...extra], params, timestamp: now })).get());
+  expect((await getHindiArticlesBySection('india', undefined, 1, 0)).map(a => a._id)).toEqual(['hi-first']);
+  expect((await getHindiArticlesBySection('india', undefined, 1, 1)).map(a => a._id)).toEqual(['hi-second']);
 });

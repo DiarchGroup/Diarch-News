@@ -17,6 +17,7 @@ import {
 } from '@/lib/content';
 import { getArticleImageUrl, getOpenGraphImageUrl } from '@/lib/image';
 import { getAbsoluteUrl } from '@/lib/site';
+import { newsArticleJsonLd } from '@/lib/structured-data';
 import { encodeShortCode } from '@/lib/short-url';
 import Breadcrumbs from '@/app/components/layout/Breadcrumbs';
 import SectionSubNav from '@/app/components/layout/SectionSubNav';
@@ -235,44 +236,17 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const relatedArticles = getRelatedArticles(article, 4);
   const imageUrl = getArticleImageUrl(article, 1200, 675);
   const formattedDate = formatIST(article.publishedAt, 'MMMM d, yyyy, h:mm a');
-  const articleUrl = getAbsoluteUrl(`/${sectionSlug}/${slug}`);
   const shareUrl = getAbsoluteUrl(`/s/${encodeShortCode(article._id)}`);
 
   const bodyBlocks = Array.isArray(article.body) && article.body.length > 0 ? article.body : null;
   const fallbackParagraphs = [article.excerpt];
 
-  // JSON-LD structured data
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'NewsArticle',
-    headline: article.title,
-    description: article.excerpt,
-    image: imageUrl,
-    datePublished: article.publishedAt,
-    dateModified: article.updatedAt || article.publishedAt,
-    author: {
-      '@type': 'Person',
-      name: article.author.name,
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'Diarch News',
-      logo: {
-        '@type': 'ImageObject',
-        url: getAbsoluteUrl('/logo.png'),
-      },
-    },
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': articleUrl,
-    },
-  };
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: newsArticleJsonLd(article, `/${sectionSlug}/${article.slug}`) }}
       />
 
       <div className="min-h-screen">

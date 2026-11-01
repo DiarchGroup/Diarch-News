@@ -5,6 +5,7 @@ import BackToTop from '@/app/components/ui/BackToTop';
 import VideoLightbox from '@/app/components/ui/VideoLightbox';
 import { getBreakingNewsHeadlines, getAllSections, getAllEditions } from '@/lib/content';
 import { getSiteUrl } from '@/lib/site';
+import { YOUTUBE_CHANNEL_URL } from '@/lib/youtube';
 
 export const metadata: Metadata = {
   title: {
@@ -80,7 +81,7 @@ function OrganizationJsonLd() {
       width: 512,
       height: 512,
     },
-    sameAs: [],
+    sameAs: [YOUTUBE_CHANNEL_URL],
   };
 
   return (

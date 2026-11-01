@@ -2,7 +2,6 @@ import { getRecentArticlesForNewsSitemap } from '@/lib/content';
 import { getAbsoluteUrl } from '@/lib/site';
 
 const PUBLICATION_NAME = 'Diarch News';
-const PUBLICATION_LANGUAGE = 'en';
 
 function escapeXml(value: string) {
   return value
@@ -18,13 +17,14 @@ export async function GET() {
 
   const urlEntries = articles
     .map((article) => {
-      const loc = getAbsoluteUrl(`/${article.sectionSlug}/${article.slug}`);
+      const loc = getAbsoluteUrl(`${article.language === 'hi' ? '/hindi' : ''}/${article.sectionSlug}/${article.slug}`);
+      const language = article.language === 'hi' ? 'hi' : 'en';
       return `  <url>
     <loc>${escapeXml(loc)}</loc>
     <news:news>
       <news:publication>
         <news:name>${escapeXml(PUBLICATION_NAME)}</news:name>
-        <news:language>${PUBLICATION_LANGUAGE}</news:language>
+        <news:language>${language}</news:language>
       </news:publication>
       <news:publication_date>${new Date(article.publishedAt).toISOString()}</news:publication_date>
       <news:title>${escapeXml(article.title)}</news:title>

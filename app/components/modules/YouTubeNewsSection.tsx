@@ -84,7 +84,7 @@ export default function YouTubeNewsSection({ videos }: { videos: YouTubeVideo[] 
             )}
           </div>
           <h3 className="mt-3 text-lg lg:text-xl font-bold leading-snug text-[var(--color-text-primary)]">
-            {active.title}
+            <a href={`https://www.youtube.com/watch?v=${encodeURIComponent(active.id)}`} target="_blank" rel="noopener noreferrer" className="hover:underline">{active.title}</a>
           </h3>
           <p className="mt-1 text-xs text-[var(--color-text-tertiary)]" suppressHydrationWarning>{ago(active.publishedAt)}</p>
         </div>
@@ -113,6 +113,7 @@ export default function YouTubeNewsSection({ videos }: { videos: YouTubeVideo[] 
                     <span className="block mt-1 text-[11px] text-[var(--color-text-tertiary)]" suppressHydrationWarning>{ago(video.publishedAt)}</span>
                   </span>
                 </button>
+                <a href={`https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`} target="_blank" rel="noopener noreferrer" className="inline-block mt-1 text-xs text-[var(--color-text-secondary)] underline">Watch on YouTube</a>
               </li>
             ))}
           </ul>
