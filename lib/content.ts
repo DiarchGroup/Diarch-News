@@ -360,6 +360,18 @@ export async function getSearchArticles(query: string, limit = 30) {
   );
 }
 
+export async function getHindiSearchArticles(query: string, limit = 30) {
+  const term = query.trim();
+  if (!term) return [];
+  const articles = await sanityFetch<SanityArticle[]>(
+    groq`*[_type == "article" && !(_id match "seed-*") && language == "hi" && (title match $term || excerpt match $term)] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] ${articleListProjection}`,
+    { term: `${term}*`, limit }
+  );
+  return normalizeArticles(articles) ?? devMock(() => mockHindiArticles.filter(article =>
+    article.title.includes(term) || article.excerpt.includes(term)
+  ).slice(0, limit), []);
+}
+
 export async function getVideos(limit = 6) {
   const videos = await sanityFetch<Video[]>(videosQuery);
   return (videos ?? devMock(() => mockVideos, [])).slice(0, limit);

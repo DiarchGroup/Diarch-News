@@ -19,7 +19,7 @@ interface HindiSubNavProps {
 
 export default function HindiSubNav({ activeSection }: HindiSubNavProps) {
   return (
-    <div className="bg-white border-b border-[var(--color-border)]">
+    <div className="section-navigation bg-white border-b border-[var(--color-border)]">
       <div className="container-news">
         <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide py-2 -mx-4 px-4 sm:mx-0 sm:px-0">
           {hindiSections.map((section) => {

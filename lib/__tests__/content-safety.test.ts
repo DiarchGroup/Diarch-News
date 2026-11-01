@@ -5,7 +5,7 @@ import {
   getArticlesByTopic, getSearchArticles, getBreakingNewsHeadlines,
   getRecentArticlesForNewsSitemap, getHindiArticles, getHindiArticleBySlug,
   getHindiArticlesBySection, getArticlesBySubSection, getSectionBreakingNews,
-  getRelatedArticles, getTrendingTopics, getTopicBySlug,
+  getRelatedArticles, getTrendingTopics, getTopicBySlug, getHindiSearchArticles,
 } from '../content';
 
 jest.mock('../sanity', () => ({ hasSanityConfig: true, sanityClient: { fetch: jest.fn() } }));
@@ -49,6 +49,7 @@ it('keeps real and untagged English articles while excluding seed and Hindi stor
   expect((await getRecentArticlesForNewsSitemap()).map(a => a.slug)).toEqual(expect.arrayContaining(['real-en', 'legacy']));
   expect((await getRecentArticlesForNewsSitemap()).map(a => a.slug)).not.toContain('seed-article-1');
   expect((await getHindiArticles()).map(a => a._id)).toEqual(['real-hi']);
+  expect((await getHindiSearchArticles('News')).map(a => a._id)).toEqual(['real-hi']);
   expect((await getHindiArticleBySlug('real-hi'))?._id).toBe('real-hi');
   expect((await getHindiArticlesBySection('india')).map(a => a._id)).toEqual(['real-hi']);
 });
