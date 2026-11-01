@@ -1,10 +1,15 @@
+'use client';
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { FiTwitter, FiFacebook, FiInstagram, FiYoutube, FiRss } from 'react-icons/fi';
 import { sections } from '@/lib/mock-data';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const pathname = usePathname();
+  const isHindi = pathname === '/' || pathname.startsWith('/hindi');
 
   const primarySections = sections.slice(0, 6);
   const moreSections = sections.slice(6);
@@ -20,7 +25,7 @@ export default function Footer() {
   return (
     <footer className="bg-[var(--color-surface-dark)] text-white mt-auto py-8">
       {/* Main footer */}
-      <div className="container-news py-16 md:py-24">
+      <div className="container-news py-8 md:py-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
           {/* Brand column */}
           <div className="sm:col-span-2 md:col-span-1 -mt-2">
@@ -65,10 +70,10 @@ export default function Footer() {
               {primarySections.map((s) => (
                 <li key={s._id}>
                   <Link
-                    href={`/${s.slug}`}
+                    href={isHindi ? `/hindi/${s.slug}` : `/${s.slug}`}
                     className="text-sm text-[var(--color-brand-silver)] hover:text-white transition-colors"
                   >
-                    {s.name}
+                    {isHindi ? (s.hindiName ?? s.name) : s.name}
                   </Link>
                 </li>
               ))}
@@ -84,10 +89,10 @@ export default function Footer() {
               {moreSections.map((s) => (
                 <li key={s._id}>
                   <Link
-                    href={`/${s.slug}`}
+                    href={isHindi ? `/hindi/${s.slug}` : `/${s.slug}`}
                     className="text-sm text-[var(--color-brand-silver)] hover:text-white transition-colors"
                   >
-                    {s.name}
+                    {isHindi ? (s.hindiName ?? s.name) : s.name}
                   </Link>
                 </li>
               ))}
@@ -116,7 +121,7 @@ export default function Footer() {
       </div>
 
       {/* Bottom bar */}
-      <div className="border-t border-white/10 mt-8 py-4 -mb-8">
+      <div className="border-t border-white/10 mt-4 py-2 -mb-8">
         <div className="container-news flex flex-col sm:flex-row items-center justify-between py-4 gap-2">
           <p className="text-xs text-[var(--color-brand-silver)]">
             © {currentYear} Diarch News. All rights reserved.

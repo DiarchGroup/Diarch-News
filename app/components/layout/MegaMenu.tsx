@@ -120,8 +120,18 @@ export default function MegaMenu({ isOpen, onClose, triggerRef, headerRef, isHin
           onClose();
         }
       };
+      const handleEscape = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') {
+          onClose();
+          triggerRef?.current?.focus();
+        }
+      };
       document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleEscape);
+      return () => {
+        document.removeEventListener('mousedown', handleClickOutside);
+        document.removeEventListener('keydown', handleEscape);
+      };
     }
   }, [isOpen, onClose, triggerRef]);
 
@@ -149,7 +159,7 @@ export default function MegaMenu({ isOpen, onClose, triggerRef, headerRef, isHin
       <div
         ref={menuRef}
         id="mega-menu"
-        className="fixed left-0 right-0 bg-white/95 dark:bg-[#121824]/95 backdrop-blur-md shadow-[var(--shadow-mega-menu)] border-b border-[var(--color-border)] z-[46] overflow-y-auto animate-scale-in"
+        className="fixed left-0 right-0 bg-white/95 dark:bg-[#1c1c1c]/95 backdrop-blur-md shadow-[var(--shadow-mega-menu)] border-b border-[var(--color-border)] z-[46] overflow-y-auto animate-scale-in"
         style={{ top: menuTop, maxHeight: `calc(100vh - ${menuTop}px)` }}
         role="menu"
         aria-label="Mega navigation menu"
@@ -157,7 +167,7 @@ export default function MegaMenu({ isOpen, onClose, triggerRef, headerRef, isHin
         {/* Close button inside container layout */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full hover:bg-[var(--color-surface-alt)] dark:hover:bg-slate-800 transition-colors z-10"
+          className="absolute top-4 right-4 p-2 rounded-full hover:bg-[var(--color-surface-alt)] dark:hover:bg-[#303030] transition-colors z-10"
           aria-label="Close menu"
         >
           <FiX className="w-5 h-5 text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] transition-colors" />
@@ -174,8 +184,8 @@ export default function MegaMenu({ isOpen, onClose, triggerRef, headerRef, isHin
               {editions.map((edition) => (
                 <Link
                   key={edition._id}
-                  href={isHindi ? `/hindi/${edition.slug}` : `/edition/${edition.slug}`}
-                  className="text-[12px] px-3 py-1 bg-[var(--color-surface-alt)] hover:bg-[var(--color-brand-crimson)] hover:text-white dark:bg-slate-800 dark:hover:bg-[var(--color-brand-crimson)] rounded-full text-[var(--color-text-primary)] hover:shadow-sm transition-all duration-200"
+                  href={`/edition/${edition.slug}`}
+                  className="text-[12px] px-3 py-1 bg-[var(--color-surface-alt)] hover:bg-[var(--color-brand-crimson)] hover:text-white dark:bg-[#303030] dark:hover:bg-[var(--color-brand-crimson)] rounded-full text-[var(--color-text-primary)] hover:shadow-sm transition-all duration-200"
                   onClick={onClose}
                 >
                   {edition.city}
@@ -185,9 +195,9 @@ export default function MegaMenu({ isOpen, onClose, triggerRef, headerRef, isHin
           </div>
 
           {/* ── Multi-column Navigation Grid ── */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-7 gap-8">
+          <div className="grid grid-cols-1 gap-6">
             {/* Category columns (Span 5 columns on Large Screens) */}
-            <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
               {navGroups.map((group, i) => {
                 const groupHref = isHindi
                   ? `/hindi/${group.links[0]?.section ?? 'india'}`

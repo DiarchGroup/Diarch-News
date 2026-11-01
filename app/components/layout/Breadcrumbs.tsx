@@ -11,6 +11,8 @@ interface BreadcrumbsProps {
 }
 
 export default function Breadcrumbs({ items }: BreadcrumbsProps) {
+  const isHindi = items[0]?.href.startsWith('/hindi');
+  const visibleItems = isHindi && items[0].href === '/hindi' ? items.slice(1) : items;
   return (
     <nav aria-label="Breadcrumb" className="py-2">
       <ol
@@ -25,17 +27,17 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
           itemType="https://schema.org/ListItem"
         >
           <Link
-            href="/english"
+            href={isHindi ? "/" : "/english"}
             className="flex items-center gap-1 hover:text-[var(--color-brand-crimson)] transition-colors"
             itemProp="item"
           >
             <FiHome className="w-3 h-3" />
-            <span itemProp="name">Home</span>
+            <span itemProp="name">{isHindi ? 'मुखपृष्ठ' : 'Home'}</span>
           </Link>
           <meta itemProp="position" content="1" />
         </li>
 
-        {items.map((item, index) => (
+        {visibleItems.map((item, index) => (
           <li
             key={item.href}
             className="flex items-center gap-1.5"
@@ -44,7 +46,7 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
             itemType="https://schema.org/ListItem"
           >
             <FiChevronRight className="w-3 h-3 text-[var(--color-border-strong)]" />
-            {index === items.length - 1 ? (
+            {index === visibleItems.length - 1 ? (
               <span className="font-medium text-[var(--color-text-secondary)] line-clamp-1" itemProp="name">
                 {item.label}
               </span>
