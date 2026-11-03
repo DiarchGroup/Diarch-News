@@ -21,15 +21,6 @@ interface HeaderProps {
   editions?: Edition[];
 }
 
-const navGroups = [
-  { title: 'India',         hindiTitle: 'भारत',      slug: 'india',         links: ['Politics', 'Crime & Justice', 'Education', 'Health', 'Infrastructure', 'Elections 2026'], hindiLinks: ['राजनीति', 'अपराध', 'शिक्षा', 'स्वास्थ्य', 'बुनियादी ढांचा', 'चुनाव 2026'],  slugs: ['politics', 'crime-justice', 'education', 'health', 'infrastructure', 'elections-2026'] },
-  { title: 'World',         hindiTitle: 'विश्व',     slug: 'world',         links: ['Africa', 'Americas', 'Asia', 'Europe', 'Middle East', 'United Kingdom'],               hindiLinks: ['अफ्रीका', 'अमेरिका', 'एशिया', 'यूरोप', 'मध्य पूर्व', 'यूके'],            slugs: ['africa', 'americas', 'asia', 'europe', 'middle-east', 'united-kingdom'] },
-  { title: 'Business',      hindiTitle: 'व्यापार',   slug: 'business',      links: ['Markets', 'Tech', 'Media', 'Calculators', 'Startups'],                                 hindiLinks: ['बाज़ार', 'टेक', 'मीडिया', 'कैलकुलेटर', 'स्टार्टअप'],                      slugs: ['markets', 'tech', 'media', 'calculators', 'startups'] },
-  { title: 'Tech',          hindiTitle: 'तकनीक',     slug: 'technology',    links: ['Gadgets', 'AI & Innovation', 'Cybersecurity', 'Startups', 'Reviews'],                  hindiLinks: ['गैजेट्स', 'AI और इनोवेशन', 'साइबर सुरक्षा', 'स्टार्टअप', 'समीक्षाएं'],   slugs: ['gadgets', 'ai-innovation', 'cybersecurity', 'startups', 'reviews'] },
-  { title: 'Entertainment', hindiTitle: 'मनोरंजन',  slug: 'entertainment', links: ['Bollywood', 'Hollywood', 'Music', 'Reviews', 'Television'],                            hindiLinks: ['बॉलीवुड', 'हॉलीवुड', 'संगीत', 'समीक्षाएं', 'टेलीविजन'],                  slugs: ['bollywood', 'hollywood', 'music', 'reviews', 'television'] },
-  { title: 'Sports',        hindiTitle: 'खेल',       slug: 'sports',        links: ['Cricket', 'Football', 'Tennis', 'Olympics', 'Esports'],                                hindiLinks: ['क्रिकेट', 'फुटबॉल', 'टेनिस', 'ओलंपिक', 'ई-स्पोर्ट्स'],                  slugs: ['cricket', 'football', 'tennis', 'olympics', 'esports'] },
-  { title: 'Lifestyle',     hindiTitle: 'जीवनशैली', slug: 'lifestyle',     links: ['Travel', 'Fitness', 'Food', 'Fashion', 'Relationships'],                               hindiLinks: ['यात्रा', 'फिटनेस', 'खाना', 'फैशन', 'रिश्ते'],                            slugs: ['travel', 'fitness', 'food', 'fashion', 'relationships'] },
-];
 
 
 export default function Header({ breakingNews = [], hindiBreakingNews = [], sections = mockSections, editions = mockEditions }: HeaderProps) {
@@ -37,7 +28,6 @@ export default function Header({ breakingNews = [], hindiBreakingNews = [], sect
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [currentTime, setCurrentTime] = useState('');
   const headerRef = useRef<HTMLElement>(null);
@@ -120,9 +110,9 @@ export default function Header({ breakingNews = [], hindiBreakingNews = [], sect
         </div>
 
         {/* ── Main Header: Logo, Nav, Search ─────────────────────── */}
-        <div className={`transition-all duration-300 ${
+        <div className={`site-main-nav transition-all duration-300 ${
           scrolled 
-            ? 'bg-white/80 dark:bg-[#0B0F19]/80 backdrop-blur-md border-b border-black/5 dark:border-white/5 shadow-sm' 
+            ? 'bg-white/80 dark:bg-[#101010]/90 backdrop-blur-md border-b border-black/5 dark:border-white/5 shadow-sm'
             : 'bg-white dark:bg-[var(--color-surface-raised)] border-b border-[var(--color-border)]'
         }`}>
           <div className="container-news flex items-center justify-between h-14 lg:h-16">
@@ -242,76 +232,8 @@ export default function Header({ breakingNews = [], hindiBreakingNews = [], sect
         {mobileMenuOpen && (
           <div className="lg:hidden bg-white border-b border-[var(--color-border)] shadow-lg max-h-[80vh] overflow-y-auto">
             <nav className="container-news py-4" aria-label="Mobile navigation">
-              {/* Editions */}
-              <div className="pb-4 mb-4 border-b border-[var(--color-border)]">
-                <p className="text-[11px] font-bold text-[var(--color-text-tertiary)] uppercase tracking-wider mb-3">{isHindi ? 'संस्करण' : 'Edition'}</p>
-                <div className="flex flex-wrap gap-x-4 gap-y-2">
-                  {editions.map((edition) => (
-                    <Link
-                      key={edition._id}
-                      href={isHindi ? `/hindi/${edition.slug}` : `/edition/${edition.slug}`}
-                      className="text-sm text-[var(--color-text-primary)] hover:underline"
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      {edition.city}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-
-              {/* Nav groups — accordion */}
-              <div className="flex flex-col divide-y divide-[var(--color-border)]">
-                {navGroups.map((group) => (
-                  <div key={group.title}>
-                    <button
-                      className="w-full flex items-center justify-between py-3 text-sm font-bold text-[var(--color-text-primary)]"
-                      onClick={() => setExpandedGroup(expandedGroup === group.title ? null : group.title)}
-                      aria-expanded={expandedGroup === group.title}
-                    >
-                      <Link
-                        href={isHindi ? `/hindi/${group.slug}` : `/${group.slug}`}
-                        className="hover:text-[var(--color-brand-crimson)] transition-colors"
-                        onClick={(e) => { e.stopPropagation(); setMobileMenuOpen(false); }}
-                      >
-                        {isHindi ? group.hindiTitle : group.title}
-                      </Link>
-                      <FiChevronDown
-                        className={`w-4 h-4 text-[var(--color-text-tertiary)] transition-transform duration-200 ${
-                          expandedGroup === group.title ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-                    {expandedGroup === group.title && (
-                      <div className="grid grid-cols-2 gap-x-4 gap-y-1 pb-3 pl-2">
-                        {group.links.map((link, i) => (
-                          <Link
-                            key={link}
-                            href={isHindi ? `/hindi/${group.slug}/${group.slugs[i]}` : `/${group.slug}/${link.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-                            className="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-brand-crimson)] py-1 transition-colors"
-                            onClick={() => setMobileMenuOpen(false)}
-                          >
-                            {isHindi ? (group.hindiLinks[i] ?? link) : link}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              {/* Hindi link */}
-              <div className="mt-4 pt-4 border-t border-[var(--color-border)]">
-                <Link
-                  href={isHindi ? '/english' : '/'}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--color-brand-crimson)] text-white font-bold text-sm"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  {isHindi ? 'English News' : 'हिंदी समाचार'}
-                </Link>
-              </div>
-
-              {/* Remaining sections not in navGroups */}
-              <div className="grid grid-cols-2 gap-1 mt-4 pt-4 border-t border-[var(--color-border)]">
+              {/* Sections */}
+              <div className="grid grid-cols-2 gap-1">
                 {sections.map((section) => (
                   <Link
                     key={section._id}
@@ -329,6 +251,23 @@ export default function Header({ breakingNews = [], hindiBreakingNews = [], sect
                   </Link>
                 ))}
               </div>
+              {/* Editions */}
+              <div className="pt-4 mt-4 border-t border-[var(--color-border)]">
+                <p className="text-[11px] font-bold text-[var(--color-text-tertiary)] uppercase tracking-wider mb-3">{isHindi ? 'संस्करण' : 'Edition'}</p>
+                <div className="flex flex-wrap gap-x-4 gap-y-2">
+                  {editions.map((edition) => (
+                    <Link
+                      key={edition._id}
+                      href={`/edition/${edition.slug}`}
+                      className="text-sm text-[var(--color-text-primary)] hover:underline"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      {edition.city}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
             </nav>
           </div>
         )}

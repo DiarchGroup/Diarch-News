@@ -1,12 +1,12 @@
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
 import { getHindiArticles, getTrendingTopics } from '@/lib/content';
 import StoryCard from '@/app/components/cards/StoryCard';
 import HeadlineItem from '@/app/components/cards/HeadlineItem';
 import HindiSubNav from '@/app/components/layout/HindiSubNav';
-import AdSlot from '@/app/components/modules/AdSlot';
 import TrendingRail from '@/app/components/modules/TrendingRail';
 import YouTubeNewsSection from '@/app/components/modules/YouTubeNewsSection';
-import { getLatestYouTubeVideos } from '@/lib/youtube';
+import ResponsiveAd from '@/app/components/modules/ResponsiveAd';
+import { getLatestYouTubeVideos, YOUTUBE_CHANNEL_URL } from '@/lib/youtube';
 
 export const metadata: Metadata = {
   title: 'हिंदी समाचार | Diarch News',
@@ -17,120 +17,31 @@ export const metadata: Metadata = {
 
 export default async function HindiHomePage() {
   const [articles, trendingTopics, youtubeVideos] = await Promise.all([
-    getHindiArticles(24),
-    getTrendingTopics(),
-    getLatestYouTubeVideos(),
+    getHindiArticles(24), getTrendingTopics(), getLatestYouTubeVideos(),
   ]);
-
-  const leadArticle = articles[0];
-  const featuredArticles = articles.slice(1, 4);
-  const gridArticles = articles.slice(4, 10);
-  const listArticles = articles.slice(10);
-
+  const [lead, ...rest] = articles;
   return (
-    <div className="min-h-screen -mt-3 lg:-mt-5">
-      {/* Hindi Header Banner */}
-      <div className="bg-[var(--color-brand-crimson)] text-white">
-        <div className="container-news py-4">
-          <div className="flex items-center gap-3">
-            <div className="w-1 h-10 bg-white rounded-full opacity-60" />
-            <div>
-              <h1 className="text-2xl lg:text-3xl font-black tracking-tight">हिंदी समाचार</h1>
-              <p className="text-sm text-white/80 mt-0.5">भारत और दुनिया की ताज़ा खबरें</p>
-            </div>
-          </div>
+    <div className="news-home" lang="hi">
+      <div className="container-news">
+        <div className="news-page-heading">
+          <div><p className="news-eyebrow">DIARCH NEWS</p><h1>ताज़ा समाचार</h1></div>
         </div>
       </div>
-
       <HindiSubNav />
-
-      {youtubeVideos.length > 0 && <YouTubeNewsSection videos={youtubeVideos} />}
-
-      <div className="container-news mt-4">
+      {youtubeVideos.length > 0 ? <YouTubeNewsSection videos={youtubeVideos} /> : <div className="container-news py-4"><a className="youtube-channel-link" href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer">Watch Diarch News on YouTube →</a></div>}
+      <div className="container-news">
         <TrendingRail topics={trendingTopics} />
+        {lead ? (
+          <section className="news-lead-grid" aria-label="प्रमुख समाचार">
+            <StoryCard article={lead} variant="featured" showExcerpt priority />
+            {rest.length > 0 && <div className="news-latest-panel"><h2 className="news-section-title">प्रमुख खबरें</h2>{rest.slice(0, 5).map(article => <HeadlineItem key={article._id} article={article} showSection showTime />)}</div>}
+          </section>
+        ) : <div className="news-empty"><h2>अभी कोई समाचार उपलब्ध नहीं है।</h2><p>ताज़ा खबरों के लिए कृपया बाद में देखें।</p></div>}
+        <ResponsiveAd slotId="homepage-inline" />
+        {rest.length > 5 && <section className="news-more-section"><h2 className="news-section-title">और खबरें</h2><div className="section-grid">{rest.slice(5, 14).map(article => <StoryCard key={article._id} article={article} />)}</div></section>}
+        {rest.length > 14 && <section className="news-more-section"><h2 className="news-section-title">ताज़ा खबरें</h2><div className="news-headline-list">{rest.slice(14).map(article => <HeadlineItem key={article._id} article={article} showSection showTime />)}</div></section>}
       </div>
-
-      <div className="container-news mt-6">
-        <div className="homepage-grid">
-          <div className="min-w-0 space-y-8">
-            {articles.length === 0 ? (
-              <div className="py-16 text-center text-[var(--color-text-tertiary)]">
-                <p className="text-lg">इस श्रेणी में कोई समाचार उपलब्ध नहीं है।</p>
-              </div>
-            ) : (
-              <>
-                {/* Lead Story */}
-                {leadArticle && (
-                  <StoryCard
-                    article={leadArticle}
-                    variant="featured"
-                    showExcerpt
-                    imageAspect="aspect-[16/9]"
-                    priority
-                  />
-                )}
-
-                <AdSlot slotId="hindi-banner" width={728} height={90} />
-
-                {/* Featured Grid — 3 columns */}
-                {featuredArticles.length > 0 && (
-                  <div>
-                    <div className="flex items-center gap-2 mb-4">
-                      <span className="w-1 h-5 bg-[var(--color-brand-crimson)] rounded-full" />
-                      <h2 className="text-base font-bold text-[var(--color-text-primary)]">प्रमुख खबरें</h2>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      {featuredArticles.map((article) => (
-                        <StoryCard key={article._id} article={article} />
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Wider Grid */}
-                {gridArticles.length > 0 && (
-                  <div>
-                    <div className="flex items-center gap-2 mb-4">
-                      <span className="w-1 h-5 bg-[var(--color-brand-crimson)] rounded-full" />
-                      <h2 className="text-base font-bold text-[var(--color-text-primary)]">और खबरें</h2>
-                    </div>
-                    <div className="section-grid">
-                      {gridArticles.map((article) => (
-                        <StoryCard key={article._id} article={article} />
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <AdSlot slotId="hindi-inline" width={728} height={90} />
-
-                {/* Headline List */}
-                {listArticles.length > 0 && (
-                  <div>
-                    <div className="flex items-center gap-2 mb-3">
-                      <span className="w-1 h-5 bg-[var(--color-brand-crimson)] rounded-full" />
-                      <h2 className="text-base font-bold text-[var(--color-text-primary)]">ताज़ा समाचार</h2>
-                    </div>
-                    <div className="bg-[var(--color-surface-alt)] rounded-lg p-4">
-                      {listArticles.map((article) => (
-                        <HeadlineItem key={article._id} article={article} />
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-
-          {/* Sidebar */}
-          <aside className="hidden lg:block space-y-6" aria-label="Hindi sidebar">
-            <AdSlot slotId="hindi-sidebar-top" width={300} height={250} />
-            <div className="sticky top-32">
-              <AdSlot slotId="hindi-sidebar-sticky" width={300} height={600} />
-            </div>
-          </aside>
-        </div>
-      </div>
+      {(rest.length > 5) && <div className="container-news"><ResponsiveAd slotId="homepage-footer-b" /></div>}
     </div>
   );
 }

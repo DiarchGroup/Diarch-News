@@ -6,7 +6,7 @@ import { FiPlay, FiYoutube } from 'react-icons/fi';
 import { formatDistanceToNow } from 'date-fns';
 import { YOUTUBE_CHANNEL_URL, type YouTubeVideo } from '@/lib/youtube';
 
-const thumb = (id: string, size: 'hq' | 'maxres' = 'hq') => `https://i.ytimg.com/vi/${id}/${size}default.jpg`;
+const thumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
 // English on both editions, matching article cards.
 const t = { latest: 'Latest', heading: 'Diarch News Videos', upNext: 'Up next', subscribe: 'Subscribe', play: 'Play' };
@@ -24,7 +24,7 @@ export default function YouTubeNewsSection({ videos }: { videos: YouTubeVideo[] 
   };
 
   return (
-    <section className="container-news py-6" aria-label="Latest videos from Diarch News">
+    <section className="container-news py-6 border-t border-[var(--color-border)]" aria-label="Latest videos from Diarch News">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
           <span className="flex items-center gap-1.5 bg-[var(--color-breaking)] text-white text-xs font-bold px-2 py-1 rounded uppercase tracking-wider">
@@ -47,7 +47,7 @@ export default function YouTubeNewsSection({ videos }: { videos: YouTubeVideo[] 
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Main player */}
-        <div className="lg:col-span-8">
+        <div className="lg:col-span-6">
           <div className="relative aspect-video rounded-xl overflow-hidden bg-black">
             {playing ? (
               <iframe
@@ -66,8 +66,8 @@ export default function YouTubeNewsSection({ videos }: { videos: YouTubeVideo[] 
                 aria-label={`${t.play}: ${active.title}`}
               >
                 <Image
-                  src={thumb(active.id, 'maxres')}
-                  onError={(e) => { e.currentTarget.src = thumb(active.id); }}
+                  src={thumb(active.id)}
+                  onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/diarch-news-logo.png'; }}
                   alt=""
                   fill
                   priority
@@ -76,23 +76,23 @@ export default function YouTubeNewsSection({ videos }: { videos: YouTubeVideo[] 
                 />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
                 <span className="absolute inset-0 flex items-center justify-center">
-                  <span className="w-16 h-16 rounded-full bg-[#FF0000] flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
-                    <FiPlay className="w-7 h-7 text-white ml-1" fill="currentColor" />
+                  <span className="w-12 h-12 rounded-full bg-[#FF0000] flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+                    <FiPlay className="w-5 h-5 text-white ml-1" fill="currentColor" />
                   </span>
                 </span>
               </button>
             )}
           </div>
-          <h3 className="mt-3 text-xl lg:text-2xl font-bold leading-snug text-[var(--color-text-primary)]">
+          <h3 className="mt-3 text-lg lg:text-xl font-bold leading-snug text-[var(--color-text-primary)]">
             <a href={`https://www.youtube.com/watch?v=${encodeURIComponent(active.id)}`} target="_blank" rel="noopener noreferrer" className="hover:underline">{active.title}</a>
           </h3>
           <p className="mt-1 text-xs text-[var(--color-text-tertiary)]" suppressHydrationWarning>{ago(active.publishedAt)}</p>
         </div>
 
         {/* Up next */}
-        <div className="lg:col-span-4 flex flex-col min-h-0">
+        <div className="lg:col-span-6 flex flex-col min-h-0">
           <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-tertiary)] mb-3">{t.upNext}</h3>
-          <ul className="flex lg:flex-col gap-4 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto lg:max-h-[30rem] pb-2 -mx-4 px-4 lg:mx-0 lg:px-0 lg:pr-1 scrollbar-hide">
+          <ul className="flex lg:flex-col gap-4 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto lg:max-h-[22rem] pb-2 -mx-4 px-4 lg:mx-0 lg:px-0 lg:pr-1 scrollbar-hide">
             {videos.filter((video) => video.id !== active.id).map((video) => (
               <li key={video.id} className="shrink-0 w-56 lg:w-auto">
                 <button
@@ -101,7 +101,7 @@ export default function YouTubeNewsSection({ videos }: { videos: YouTubeVideo[] 
                   className="group flex flex-col lg:flex-row gap-3 text-left w-full"
                 >
                   <span className="relative block aspect-video w-full lg:w-36 shrink-0 rounded-md overflow-hidden bg-black">
-                    <Image src={thumb(video.id)} alt="" fill sizes="(max-width: 1024px) 224px, 144px" className="object-cover" />
+                    <Image src={thumb(video.id)} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/diarch-news-logo.png'; }} alt="" fill sizes="(max-width: 1024px) 224px, 144px" className="object-cover" />
                     <span className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/40 transition-colors">
                       <FiPlay className="w-5 h-5 text-white" fill="currentColor" />
                     </span>

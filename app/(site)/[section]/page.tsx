@@ -3,6 +3,7 @@ import { getAbsoluteUrl } from '@/lib/site';
 import { notFound } from 'next/navigation';
 import { getAllSections, getArticlesBySection, getSectionBySlug, getSubSectionsBySection, getSectionBreakingNews, getTrendingTopics } from '@/lib/content';
 import StoryCard from '@/app/components/cards/StoryCard';
+import ResponsiveAd from '@/app/components/modules/ResponsiveAd';
 import HeadlineItem from '@/app/components/cards/HeadlineItem';
 import Breadcrumbs from '@/app/components/layout/Breadcrumbs';
 import SectionSubNav from '@/app/components/layout/SectionSubNav';
@@ -59,7 +60,7 @@ export default async function SectionPage({ params }: SectionPageProps) {
   const listArticles = displayArticles.slice(7);
 
   return (
-    <div className="min-h-screen">
+    <div>
       {/* Breadcrumbs */}
       <div className="container-news">
         <Breadcrumbs items={[{ label: section.name, href: `/${section.slug}` }]} />
@@ -134,13 +135,14 @@ export default async function SectionPage({ params }: SectionPageProps) {
                 priority
               />
             ) : (
-              <div className="rounded-xl border border-[var(--color-border)] bg-white p-6 text-sm text-[var(--color-text-secondary)]">
-                No stories published in this section yet.
+              <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-raised)] p-6 text-sm text-[var(--color-text-secondary)]">
+                <p>No stories published in this section yet.</p>
+                <a href={`/hindi/${section.slug}`} className="inline-block mt-3 font-semibold text-[var(--color-brand-crimson)]">Browse Hindi coverage →</a>
               </div>
             )}
 
-            {/* Banner Ad */}
-            <AdSlot slotId="section-banner" width={728} height={90} />
+
+            <ResponsiveAd slotId="section-banner" />
 
             {/* Article Grid */}
             <div className="section-grid">
@@ -149,8 +151,6 @@ export default async function SectionPage({ params }: SectionPageProps) {
               ))}
             </div>
 
-            {/* In-feed Ad */}
-            <AdSlot slotId="section-inline" width={728} height={90} />
 
             {/* More Headlines */}
             {listArticles.length > 0 && (
@@ -169,10 +169,10 @@ export default async function SectionPage({ params }: SectionPageProps) {
 
           {/* Sidebar */}
           <aside className="hidden lg:block space-y-6" aria-label="Section sidebar">
-            <AdSlot slotId="section-sidebar-top" width={300} height={250} />
+            {leadArticle && <AdSlot slotId="section-sidebar-top" width={300} height={250} />}
 
             {/* Related sections */}
-            <div className="bg-white rounded-lg border border-[var(--color-border)] p-4">
+            <div className="bg-[var(--color-surface-raised)] rounded-lg border border-[var(--color-border)] p-4">
               <h3 className="headline-section text-[var(--color-text-tertiary)] mb-3">
                 Explore Sections
               </h3>
@@ -196,9 +196,7 @@ export default async function SectionPage({ params }: SectionPageProps) {
               </div>
             </div>
 
-            <div className="sticky top-32">
-              <AdSlot slotId="section-sidebar-sticky" width={300} height={600} />
-            </div>
+
           </aside>
         </div>
       </div>
