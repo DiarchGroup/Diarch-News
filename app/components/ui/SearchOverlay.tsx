@@ -3,7 +3,6 @@
 import { useEffect, useRef } from 'react';
 import { FiSearch, FiX, FiArrowRight } from 'react-icons/fi';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 
 interface SearchOverlayProps {
   isOpen: boolean;
@@ -12,8 +11,6 @@ interface SearchOverlayProps {
 
 export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const pathname = usePathname();
-  const isHindi = pathname === '/' || pathname.startsWith('/hindi');
 
   useEffect(() => {
     if (isOpen) {
@@ -52,30 +49,26 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search input */}
-        <form action="/search" className="flex items-center gap-3 px-5 py-4 border-b border-[var(--color-border)]">
+        <div className="flex items-center gap-3 px-5 py-4 border-b border-[var(--color-border)]">
           <FiSearch className="w-5 h-5 text-[var(--color-text-tertiary)] shrink-0" />
           <input
             ref={inputRef}
-            type="search"
-            name="q"
-            aria-label="Search news"
+            type="text"
             placeholder="Search news, topics, sections..."
-            className="min-w-0 flex-1 text-base text-[var(--color-text-primary)] placeholder-[var(--color-text-tertiary)] outline-none bg-transparent"
+            className="flex-1 text-base text-[var(--color-text-primary)] placeholder-[var(--color-text-tertiary)] outline-none bg-transparent"
             id="search-input"
           />
-          <button type="submit" className="rounded-md bg-[var(--color-brand-crimson)] px-3 py-2 text-sm font-semibold text-white">Search</button>
           <button
-            type="button"
             onClick={onClose}
             className="p-1 rounded-full hover:bg-[var(--color-surface-alt)] transition-colors"
             aria-label="Close search"
           >
             <FiX className="w-5 h-5 text-[var(--color-text-tertiary)]" />
           </button>
-        </form>
+        </div>
 
         {/* Quick links */}
-        <div className="p-5">
+        <div className="px-5 pb-4">
           <h3 className="headline-section text-[var(--color-text-tertiary)] mb-3">
             Quick Links
           </h3>
@@ -83,7 +76,7 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
             {['India', 'Technology', 'Sports', 'Entertainment'].map((section) => (
               <Link
                 key={section}
-                href={`${isHindi ? "/hindi" : ""}/${section.toLowerCase()}`}
+                href={`/${section.toLowerCase()}`}
                 className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-[var(--color-surface-alt)] transition-colors text-sm text-[var(--color-text-secondary)]"
                 onClick={onClose}
               >

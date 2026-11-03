@@ -27,7 +27,6 @@ import Badge from '@/app/components/ui/Badge';
 import ShareBar from '@/app/components/ui/ShareBar';
 import ViewCounter from '@/app/components/ui/ViewCounter';
 import AdSlot from '@/app/components/modules/AdSlot';
-import ResponsiveAd from '@/app/components/modules/ResponsiveAd';
 import TrendingRail from '@/app/components/modules/TrendingRail';
 import SkeletonCard from '@/app/components/ui/SkeletonCard';
 import { PortableText } from '@portabletext/react';
@@ -195,8 +194,8 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
         <div className="container-news mt-4">
           <Breadcrumbs items={[
             { label: 'हिंदी', href: '/hindi' },
-            { label: subSection.section.hindiName ?? subSection.section.name, href: `/hindi/${sectionSlug}` },
-            { label: subSection.hindiName ?? subSection.name, href: `/hindi/${sectionSlug}/${slug}` },
+            { label: subSection.section.name, href: `/hindi/${sectionSlug}` },
+            { label: subSection.name, href: `/hindi/${sectionSlug}/${slug}` },
           ]} />
         </div>
 
@@ -232,7 +231,6 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
                 </>
               )}
             </div>
-            <div className="lg:hidden"><ResponsiveAd slotId="subsection-inline" /></div>
             <aside className="hidden lg:block space-y-6" aria-label="Hindi subsection sidebar">
               <AdSlot slotId="hindi-subsection-sidebar" width={300} height={250} />
             </aside>
@@ -260,7 +258,7 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
       <div className="container-news">
         <Breadcrumbs items={[
           { label: 'हिंदी', href: '/hindi' },
-          { label: article.section.hindiName ?? article.section.name, href: `/hindi/${sectionSlug}` },
+          { label: article.section.name, href: `/hindi/${sectionSlug}` },
           { label: article.title, href: `/hindi/${sectionSlug}/${slug}` },
         ]} />
       </div>
@@ -276,7 +274,7 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
           <article className="min-w-0">
             <header className="mb-6">
               <div className="flex items-center gap-2 mb-3">
-                <Badge label={article.section.hindiName ?? article.section.name} color={article.section.color} variant="filled" />
+                <Badge label={article.section.name} color={article.section.color} variant="filled" />
                 {article.subSection && (
                   <Link
                     href={`/hindi/${sectionSlug}/${article.subSection.slug}`}
@@ -374,7 +372,6 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
             >
               <HindiRelatedStories articles={relatedArticles} />
             </Suspense>
-          <ResponsiveAd slotId="article-inline" />
           </article>
 
           <aside className="hidden lg:block space-y-6" aria-label="Hindi article sidebar">
@@ -388,7 +385,7 @@ export default async function HindiSlugPage({ params }: HindiSlugPageProps) {
                   <MoreHindiNews articles={relatedArticles} />
                 </Suspense>
               </div>
-
+              <AdSlot slotId="hindi-article-sidebar-bottom" width={300} height={600} />
             </div>
           </aside>
         </div>

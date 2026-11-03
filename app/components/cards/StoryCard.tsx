@@ -58,7 +58,7 @@ export default function StoryCard({
           )}
           <div className="flex-1 min-w-0 py-0.5">
             <Badge
-              label={article.language === 'hi' ? (article.section.hindiName ?? article.section.name) : article.section.name}
+              label={article.section.name}
               color={article.section.color}
               size="sm"
             />
@@ -76,7 +76,7 @@ export default function StoryCard({
 
   if (variant === 'featured') {
     return (
-      <article className="card featured-card group">
+      <article className="card group">
         <Link href={articleHref(article)} className="block">
           {showImage && (
             <div className={`relative card-image ${imageAspect}`}>
@@ -90,7 +90,7 @@ export default function StoryCard({
               />
               <div className="absolute top-3 left-3">
                 <Badge
-                  label={article.language === 'hi' ? (article.section.hindiName ?? article.section.name) : article.section.name}
+                  label={article.section.name}
                   color={article.section.color}
                   variant="filled"
                 />
@@ -141,7 +141,7 @@ export default function StoryCard({
         )}
         <div className={`${variant === 'compact' ? 'p-3' : 'p-4'}`}>
           <Badge
-            label={article.language === 'hi' ? (article.section.hindiName ?? article.section.name) : article.section.name}
+            label={article.section.name}
             color={article.section.color}
             size={variant === 'compact' ? 'sm' : 'md'}
           />

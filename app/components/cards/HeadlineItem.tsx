@@ -48,7 +48,7 @@ export default function HeadlineItem({
                   className="font-semibold"
                   style={{ color: article.section.color }}
                 >
-                  {article.language === 'hi' ? (article.section.hindiName ?? article.section.name) : article.section.name}
+                  {article.section.name}
                 </span>
                 <span>•</span>
               </>
