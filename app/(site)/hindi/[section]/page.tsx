@@ -6,13 +6,15 @@ import {
   getSectionBySlug,
   getHindiArticlesBySection,
   getSubSectionsBySection,
+  getSectionBreakingNews,
   getTrendingTopics,
 } from '@/lib/content';
 import StoryCard from '@/app/components/cards/StoryCard';
-import ResponsiveAd from '@/app/components/modules/ResponsiveAd';
 import HeadlineItem from '@/app/components/cards/HeadlineItem';
+import HindiSubNav from '@/app/components/layout/HindiSubNav';
 import SectionSubNav from '@/app/components/layout/SectionSubNav';
 import Breadcrumbs from '@/app/components/layout/Breadcrumbs';
+import AdSlot from '@/app/components/modules/AdSlot';
 import TrendingRail from '@/app/components/modules/TrendingRail';
 
 interface HindiSectionPageProps {
@@ -49,10 +51,11 @@ export default async function HindiSectionPage({ params, searchParams }: HindiSe
   const { section: sectionSlug } = await params;
 
   const page = pageNumber((await searchParams).page);
-  const [section, results, subSections, trendingTopics] = await Promise.all([
+  const [section, results, subSections, sectionBreakingNews, trendingTopics] = await Promise.all([
     getSectionBySlug(sectionSlug),
     getHindiArticlesBySection(sectionSlug, undefined, PAGE_SIZE + 1, (page - 1) * PAGE_SIZE),
     getSubSectionsBySection(sectionSlug),
+    getSectionBreakingNews(sectionSlug),
     getTrendingTopics(),
   ]);
 
@@ -66,28 +69,68 @@ export default async function HindiSectionPage({ params, searchParams }: HindiSe
   const listArticles = articles.slice(7);
 
   return (
-    <div lang="hi">
-      <div className="container-news pt-5 pb-2">
-        <Breadcrumbs items={[{ label: 'हिंदी', href: '/hindi' }, { label: section.hindiName ?? section.name, href: `/hindi/${sectionSlug}` }]} />
-        <div className="news-page-heading"><div><p className="news-eyebrow">हिंदी समाचार</p><h1>{section.hindiName ?? section.name}</h1></div></div>
+    <div lang="hi" className="min-h-screen -mt-3 lg:-mt-5">
+      {/* Section Header */}
+      <div className="bg-[var(--color-brand-crimson)] text-white">
+        <div className="container-news py-4">
+          <div className="flex items-center gap-3">
+            <div className="w-1 h-10 bg-white rounded-full opacity-60" />
+            <div>
+              <h1 className="text-2xl lg:text-3xl font-black tracking-tight">{section.hindiName ?? section.name}</h1>
+              <p className="text-sm text-white/80 mt-0.5">हिंदी समाचार</p>
+            </div>
+          </div>
+        </div>
       </div>
+
+      <HindiSubNav activeSection={sectionSlug} />
+
+      {/* Section Breaking News */}
+      {sectionBreakingNews.length > 0 && (
+        <div className="bg-[var(--color-breaking)] text-white">
+          <div className="container-news py-2">
+            <div className="flex items-center gap-3 overflow-x-auto scrollbar-hide">
+              <span className="shrink-0 text-xs font-black uppercase tracking-wider bg-white text-[var(--color-breaking)] px-2 py-0.5 rounded">
+                ब्रेकिंग
+              </span>
+              <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide">
+                {sectionBreakingNews.map((a) => (
+                  <a
+                    key={a._id}
+                    href={`/hindi/${sectionSlug}/${a.slug}`}
+                    className="shrink-0 text-sm font-medium hover:underline whitespace-nowrap"
+                  >
+                    {a.title}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* SubSection Filter Nav */}
       {subSections.length > 0 && (
         <SectionSubNav subSections={subSections} sectionSlug={sectionSlug} isHindi />
       )}
 
+      <div className="container-news">
+        <Breadcrumbs items={[
+          { label: 'हिंदी', href: '/hindi' },
+          { label: section.hindiName ?? section.name, href: `/hindi/${sectionSlug}` },
+        ]} />
+      </div>
+
       <div className="container-news mt-2">
         <TrendingRail topics={trendingTopics} />
       </div>
 
       <div className="container-news mt-6">
-        <div className="max-w-5xl">
+        <div className="homepage-grid">
           <div className="min-w-0 space-y-6">
             {articles.length === 0 ? (
               <div className="py-16 text-center text-[var(--color-text-tertiary)]">
                 <p className="text-lg">इस श्रेणी में कोई समाचार उपलब्ध नहीं है।</p>
-                <ResponsiveAd slotId="hindi-section-empty" />
               </div>
             ) : (
               <>
@@ -95,19 +138,20 @@ export default async function HindiSectionPage({ params, searchParams }: HindiSe
                   <StoryCard article={leadArticle} variant="featured" showExcerpt imageAspect="aspect-[16/9]" priority />
                 )}
 
+                <AdSlot slotId="hindi-section-banner" width={728} height={90} />
 
-                <ResponsiveAd slotId="hindi-section-banner" />
                 <div className="section-grid">
                   {gridArticles.map((article) => (
                     <StoryCard key={article._id} article={article} />
                   ))}
                 </div>
 
+                <AdSlot slotId="hindi-section-inline" width={728} height={90} />
 
                 {listArticles.length > 0 && (
                   <div>
                     <h2 className="text-lg font-bold text-[var(--color-text-primary)] mb-3">
-                      और खबरें — {section.hindiName ?? section.name}
+                      और खबरें — {section.name}
                     </h2>
                     <div className="bg-[var(--color-surface-alt)] rounded-lg p-4">
                       {listArticles.map((article) => (
@@ -127,7 +171,12 @@ export default async function HindiSectionPage({ params, searchParams }: HindiSe
             )}
           </div>
 
-
+          <aside className="hidden lg:block space-y-6" aria-label="Hindi section sidebar">
+            <AdSlot slotId="hindi-section-sidebar-top" width={300} height={250} />
+            <div className="sticky top-32">
+              <AdSlot slotId="hindi-section-sidebar-sticky" width={300} height={600} />
+            </div>
+          </aside>
         </div>
       </div>
     </div>

@@ -19,7 +19,7 @@ interface HindiSubNavProps {
 
 export default function HindiSubNav({ activeSection }: HindiSubNavProps) {
   return (
-    <div className="section-navigation bg-white border-b border-[var(--color-border)]">
+    <div className="bg-white border-b border-[var(--color-border)]">
       <div className="container-news">
         <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide py-2 -mx-4 px-4 sm:mx-0 sm:px-0">
           <Link href="/hindi/bihar" className="shrink-0 px-4 py-1.5 rounded-full text-sm font-semibold bg-[var(--color-surface-alt)] text-[var(--color-text-secondary)]">बिहार</Link>

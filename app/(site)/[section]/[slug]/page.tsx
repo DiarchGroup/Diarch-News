@@ -27,7 +27,6 @@ import ViewCounter from '@/app/components/ui/ViewCounter';
 import StoryCard from '@/app/components/cards/StoryCard';
 import HeadlineItem from '@/app/components/cards/HeadlineItem';
 import AdSlot from '@/app/components/modules/AdSlot';
-import ResponsiveAd from '@/app/components/modules/ResponsiveAd';
 import SkeletonCard from '@/app/components/ui/SkeletonCard';
 import TrendingRail from '@/app/components/modules/TrendingRail';
 import { formatIST } from '@/lib/date';
@@ -222,7 +221,6 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 </div>
               )}
             </div>
-            <div className="lg:hidden"><ResponsiveAd slotId="subsection-inline" /></div>
             <aside className="hidden lg:block space-y-6" aria-label="Sidebar">
               <AdSlot slotId="subsection-sidebar" width={300} height={250} />
             </aside>
@@ -382,8 +380,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               >
                 <RelatedStories articles={relatedArticles} />
               </Suspense>
-            <ResponsiveAd slotId="article-inline" />
-          </article>
+            </article>
 
             {/* ── Sidebar ────────────────────────────────────────── */}
             <aside className="hidden lg:block space-y-6" aria-label="Article sidebar">
@@ -405,7 +402,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                   </Suspense>
                 </div>
 
-
+                <AdSlot slotId="article-sidebar-bottom" width={300} height={600} />
               </div>
             </aside>
           </div>
