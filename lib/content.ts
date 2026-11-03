@@ -511,22 +511,6 @@ export async function getSectionBreakingNews(sectionSlug: string): Promise<Artic
   return [];
 }
 
-export type SitemapArticle = {
-  slug: string;
-  sectionSlug: string;
-  publishedAt?: string;
-  updatedAt?: string;
-  language?: string;
-};
-
-/** Minimal projection keeps the sitemap inventory small enough for the data cache. */
-export async function getSitemapArticles(): Promise<SitemapArticle[]> {
-  const articles = await sanityFetch<SitemapArticle[]>(groq`*[_type == "article" && !(_id match "seed-*") && defined(slug.current) && defined(section->slug.current)] | order(publishedAt desc)[0...20000] {
-    "slug": slug.current, "sectionSlug": section->slug.current, language, publishedAt, updatedAt
-  }`);
-  return articles ?? [];
-}
-
 export type NewsSitemapArticle = {
   title: string;
   slug: string;

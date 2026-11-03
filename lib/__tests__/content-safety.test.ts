@@ -99,11 +99,3 @@ it('paginates Hindi section articles without repeating earlier pages', async () 
   expect((await getHindiArticlesBySection('india', undefined, 1, 0)).map(a => a._id)).toEqual(['hi-first']);
   expect((await getHindiArticlesBySection('india', undefined, 1, 1)).map(a => a._id)).toEqual(['hi-second']);
 });
-
-it('includes real Hindi, English and untagged articles in the sitemap inventory', async () => {
-  const { getSitemapArticles } = await import('../content');
-  const items = await getSitemapArticles();
-  expect(items.map(item => item.slug)).toEqual(expect.arrayContaining(['real-hi', 'real-en', 'legacy']));
-  expect(items.map(item => item.slug)).not.toContain('seed-article-1');
-  expect(items.find(item => item.slug === 'real-hi')?.sectionSlug).toBe('india');
-});

@@ -1,25 +1,24 @@
 import type { MetadataRoute } from 'next';
-import { getAllSections, getSitemapArticles } from '@/lib/content';
+import { getAllSections, getArticlesBySection, getHindiArticles } from '@/lib/content';
 import { getSiteUrl } from '@/lib/site';
-
-export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getSiteUrl();
 
   const sections = await getAllSections();
 
-  const articles = await getSitemapArticles();
-  const articleEntries: MetadataRoute.Sitemap = articles.map((article) => {
-    const modified = article.updatedAt || article.publishedAt;
-    const modifiedTime = modified ? Date.parse(modified) : NaN;
-    return {
-      url: `${baseUrl}${article.language === 'hi' ? '/hindi' : ''}/${article.sectionSlug}/${article.slug}`,
-      ...(Number.isFinite(modifiedTime) ? { lastModified: new Date(modifiedTime) } : {}),
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    };
-  });
+  // Section queries are English-only; Hindi (the primary edition) is fetched separately.
+  const [englishArticles, hindiArticles] = await Promise.all([
+    Promise.all(sections.map((section) => getArticlesBySection(section.slug, 100))),
+    getHindiArticles(5000),
+  ]);
+
+  const articleEntries: MetadataRoute.Sitemap = [...hindiArticles, ...englishArticles.flat()].map((article) => ({
+    url: `${baseUrl}${article.language === 'hi' ? '/hindi' : ''}/${article.section.slug}/${article.slug}`,
+    lastModified: new Date(article.updatedAt || article.publishedAt),
+    changeFrequency: 'weekly',
+    priority: 0.7,
+  }));
 
   const sectionEntries: MetadataRoute.Sitemap = sections.flatMap((section) =>
     [`/${section.slug}`, `/hindi/${section.slug}`].map((path) => ({
